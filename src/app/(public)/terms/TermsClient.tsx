@@ -21,7 +21,7 @@ export function TermsClient() {
       subtitle="The contractual framework governing PropTech engineering deliverables, 70/30 coordinator commission splits, and broker lead quotas."
       effectiveDate="March 1, 2026"
       badge="Enterprise Master Service Agreement"
-      summary="These Terms of Service govern all services provided by PropGrowth Lab. Key provisions include our guaranteed 48-hour turnkey website deployment SLA, the 70/30 Territory Coordinator commission split agreement, and our 100% instant lead replacement guarantee."
+      summary="These Terms of Service govern all services provided by PropGrower. Key provisions include our guaranteed 48-hour turnkey website deployment SLA, the 70/30 Territory Coordinator commission split agreement, and our 100% instant lead replacement guarantee."
       toc={TOC}
     >
       <div className="space-y-12 text-stone-700 leading-relaxed text-sm sm:text-base">
@@ -34,7 +34,7 @@ export function TermsClient() {
             </h2>
           </div>
           <p>
-            By accessing PropGrowth Lab, booking an audit, purchasing turnkey Next.js PropTech platforms, subscribing to daily lead quotas, or submitting a Coordinator application, you enter into a binding master agreement with PropGrowth Lab.
+            By accessing PropGrower, booking an audit, purchasing turnkey Next.js PropTech platforms, subscribing to daily lead quotas, or submitting a Coordinator application, you enter into a binding master agreement with PropGrower.
           </p>
           <p className="text-xs sm:text-sm text-stone-600">
             These terms apply equally to luxury property hosts, villa management companies, and licensed real estate brokers worldwide.
@@ -50,7 +50,7 @@ export function TermsClient() {
             </h2>
           </div>
           <p>
-            For all Turnkey PropTech Platform packages purchased via our `/templates` portal, PropGrowth Lab commits to a strict 48-hour Service Level Agreement (SLA):
+            For all Turnkey PropTech Platform packages purchased via our `/templates` portal, PropGrower commits to a strict 48-hour Service Level Agreement (SLA):
           </p>
           <div className="p-5 rounded-2xl bg-amber-500/10 border-2 border-amber-500/40 space-y-2">
             <h4 className="font-bold text-sm text-amber-900">
@@ -86,7 +86,7 @@ export function TermsClient() {
             <div className="p-4 rounded-xl bg-white border border-stone-200 flex items-start gap-3">
               <span className="font-bold text-base text-stone-400 shrink-0">30%</span>
               <div>
-                <strong className="text-stone-900">Platform Marketing Fee:</strong> PropGrowth Lab retains 30% to offset advertising spend, tech maintenance, and inbound buyer qualification.
+                <strong className="text-stone-900">Platform Marketing Fee:</strong> PropGrower retains 30% to offset advertising spend, tech maintenance, and inbound buyer qualification.
               </div>
             </div>
           </div>
@@ -143,7 +143,7 @@ export function TermsClient() {
             </h2>
           </div>
           <p>
-            Clients purchasing our Turnkey PropTech Platforms receive full non-exclusive commercial licenses to operate their custom Next.js instance, domain, client database, and direct booking engine. PropGrowth Lab retains ownership of core platform frameworks, reusable modules, and proprietary algorithms.
+            Clients purchasing our Turnkey PropTech Platforms receive full non-exclusive commercial licenses to operate their custom Next.js instance, domain, client database, and direct booking engine. PropGrower retains ownership of core platform frameworks, reusable modules, and proprietary algorithms.
           </p>
         </section>
 
@@ -159,8 +159,8 @@ export function TermsClient() {
             These Terms are governed by and construed under international commercial contract standards. In the event of any contractual controversy, the parties agree to seek informal executive mediation via our legal desk before pursuing formal arbitration proceedings.
           </p>
           <div className="p-4 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm">
-            <p><strong className="text-stone-900">Legal Department:</strong> legal@propgrowthlab.com</p>
-            <p className="text-stone-500 text-[11px] font-mono mt-1">PropGrowth Lab Enterprise PropTech Services</p>
+            <p><strong className="text-stone-900">Legal Department:</strong> contact@propgrower.com</p>
+            <p className="text-stone-500 text-[11px] font-mono mt-1">PropGrower Enterprise PropTech Services</p>
           </div>
         </section>
       </div>

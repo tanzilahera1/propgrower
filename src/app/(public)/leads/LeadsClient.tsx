@@ -278,7 +278,7 @@ export function LeadsClient() {
                 <div className="flex items-center justify-between pb-3 border-b border-stone-800 text-white text-xs px-2">
                   <div className="flex items-center gap-2">
                     <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                    <span className="font-bold">PropGrowth Dispatch Bot</span>
+                    <span className="font-bold">PropGrower Dispatch Bot</span>
                   </div>
                   <span className="text-[10px] text-stone-400 font-mono">10:42 AM</span>
                 </div>
@@ -395,8 +395,8 @@ export function LeadsClient() {
 
               <CardFooter className="p-4 sm:p-5 border-t border-stone-100 bg-stone-50/70 rounded-b-3xl">
                 <a
-                  href={`https://wa.me/8801330807372?text=${encodeURIComponent(
-                    `Hi PropGrowth Lab, I want to subscribe to the ${plan.name} ($${plan.priceMonthly}/mo) for territory: ${selectedTerritory.name}`
+                  href={`https://wa.me/97431468133?text=${encodeURIComponent(
+                    `Hi PropGrower, I want to subscribe to the ${plan.name} ($${plan.priceMonthly}/mo) for territory: ${selectedTerritory.name}`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -443,8 +443,8 @@ export function LeadsClient() {
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto relative z-10">
               <a
-                href={`https://wa.me/8801330807372?text=${encodeURIComponent(
-                  `Hi PropGrowth Lab, I want to lock in territory lead quota for: ${selectedTerritory.name}`
+                href={`https://wa.me/97431468133?text=${encodeURIComponent(
+                  `Hi PropGrower, I want to lock in territory lead quota for: ${selectedTerritory.name}`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

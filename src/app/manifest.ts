@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "PropGrowth Lab | 360° Tech & Hospitality Growth Engine",
-    short_name: "PropGrowth Lab",
+    name: "PropGrower | 360° Tech & Hospitality Growth Engine",
+    short_name: "PropGrower",
     description:
       "The 360° Tech & Performance Growth Engine for Luxury Stays, Villas & Real Estate.",
     start_url: "/",

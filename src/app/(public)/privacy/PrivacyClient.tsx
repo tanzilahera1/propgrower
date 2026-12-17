@@ -18,10 +18,10 @@ export function PrivacyClient() {
   return (
     <LegalLayout
       title="Privacy Policy & Client Data Protection"
-      subtitle="How PropGrowth Lab safeguards high-net-worth traveler inquiries, broker records, and direct booking transaction data worldwide."
+      subtitle="How PropGrower safeguards high-net-worth traveler inquiries, broker records, and direct booking transaction data worldwide."
       effectiveDate="March 1, 2026"
       badge="Client Data & Privacy Protection"
-      summary="PropGrowth Lab operates on a strict Zero-Data-Resale framework. We collect only verified inquiry records necessary to power direct bookings and dispatch high-budget client inquiries to licensed coordinators. Your data is never sold, leased, or syndicated."
+      summary="PropGrower operates on a strict Zero-Data-Resale framework. We collect only verified inquiry records necessary to power direct bookings and dispatch high-budget client inquiries to licensed coordinators. Your data is never sold, leased, or syndicated."
       toc={TOC}
     >
       <div className="space-y-12 text-stone-700 leading-relaxed text-sm sm:text-base">
@@ -34,7 +34,7 @@ export function PrivacyClient() {
             </h2>
           </div>
           <p>
-            PropGrowth Lab (&quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) collects only information that is strictly required to deliver our PropTech direct booking engineering, paid guest acquisition, and territory coordinator quota dispatching.
+            PropGrower (&quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) collects only information that is strictly required to deliver our PropTech direct booking engineering, paid guest acquisition, and territory coordinator quota dispatching.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
             <div className="p-4 rounded-xl bg-white border border-stone-200 shadow-2xs">
@@ -97,7 +97,7 @@ export function PrivacyClient() {
               Institutional Guarantee on Exclusive Lead Data
             </p>
             <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
-              Unlike generic lead generation agencies, PropGrowth Lab <strong>never sells, leases, rents, or syndicates your contact details or client inquiries</strong> to third-party marketing companies, insurance networks, or public broker directories. Inquiries are dispatched exclusively to your licensed coordinator.
+              Unlike generic lead generation agencies, PropGrower <strong>never sells, leases, rents, or syndicates your contact details or client inquiries</strong> to third-party marketing companies, insurance networks, or public broker directories. Inquiries are dispatched exclusively to your licensed coordinator.
             </p>
           </div>
         </section>
@@ -167,9 +167,9 @@ export function PrivacyClient() {
             If you have questions regarding this Privacy Policy, your data rights, or wish to submit an erasure request, please reach out to our legal desk:
           </p>
           <div className="p-4 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm space-y-1">
-            <p><strong className="text-stone-900">PropGrowth Lab Legal & Compliance</strong></p>
-            <p className="text-stone-600">Email: legal@propgrowthlab.com</p>
-            <p className="text-stone-600">WhatsApp Concierge Desk: +880 1540 505122</p>
+            <p><strong className="text-stone-900">PropGrower Legal & Compliance</strong></p>
+            <p className="text-stone-600">Email: contact@propgrower.com</p>
+            <p className="text-stone-600">WhatsApp Concierge Desk: +974 3146 8133</p>
             <p className="text-stone-500 text-[11px] font-mono pt-1">Response Commitment: 24 business hours</p>
           </div>
         </section>

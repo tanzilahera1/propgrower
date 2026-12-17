@@ -28,7 +28,7 @@ export const HOME_HERO_SLIDES: HeroSlide[] = [
   {
     id: "home-slide-1",
     image: "/imges/banner/hero-madeira-sunset-villa.webp",
-    alt: "PropGrowth Lab - 360° Luxury Stays & PropTech Growth Engine",
+    alt: "PropGrower - 360° Luxury Stays & PropTech Growth Engine",
     badge: "4-in-1 PropTech Ecosystem · 6 Global Markets",
     badgeIcon: Sparkles,
     titlePrefix: "The 360° Tech & Growth Engine for",
@@ -54,7 +54,7 @@ export const HOME_HERO_SLIDES: HeroSlide[] = [
   {
     id: "home-slide-2",
     image: "/imges/banner/hero-proptech-growth-dashboard.webp",
-    alt: "PropGrowth Lab - Enterprise PropTech Systems & Code",
+    alt: "PropGrower - Enterprise PropTech Systems & Code",
     badge: "Turnkey Tech & Systems · Sub-Second Speed",
     badgeIcon: Layers,
     titlePrefix: "High-Performance Next.js Architecture &",
@@ -80,7 +80,7 @@ export const HOME_HERO_SLIDES: HeroSlide[] = [
   {
     id: "home-slide-3",
     image: "/imges/banner/hero-nyc-waterfront-mansion.webp",
-    alt: "PropGrowth Lab - Global Broker Territory Allocation",
+    alt: "PropGrower - Global Broker Territory Allocation",
     badge: "Tier-1 Markets · USA, UK, EU, UAE, CA, AU",
     badgeIcon: Globe2,
     titlePrefix: "Close Inbound Deals with Pre-Screened",

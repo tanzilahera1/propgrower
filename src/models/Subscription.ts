@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
 export interface ISubscription extends Document {
+  userId?: string;
   brokerName: string;
   whatsapp: string;
   email: string;
@@ -20,6 +21,7 @@ export interface ISubscription extends Document {
 
 const SubscriptionSchema = new Schema<ISubscription>(
   {
+    userId: { type: String, index: true },
     brokerName: { type: String, required: true, trim: true },
     whatsapp: { type: String, required: true, trim: true },
     email: { type: String, required: true, trim: true },

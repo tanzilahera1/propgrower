@@ -23,7 +23,7 @@ export default function AuthLayout({
 
         {/* Subtle Footer */}
         <footer className="mt-8 text-center text-xs text-slate-400 space-y-1.5">
-          <p>&copy; 2026 PropGrowth Lab. Enterprise Hospitality Platform.</p>
+          <p>&copy; 2026 PropGrower. Enterprise Hospitality Platform.</p>
           <div className="flex items-center justify-center gap-3">
             <Link href="/privacy" className="hover:text-slate-600 hover:underline">
               Privacy Policy

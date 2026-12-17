@@ -6,12 +6,17 @@ import { TERRITORIES_DATA } from "@/data/territories";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { HeroBannerCarousel } from "@/components/common/HeroBannerCarousel";
+import { CoordinatorStatusBanner } from "@/components/coordinators/CoordinatorStatusBanner";
+import { useCoordinatorStatus } from "@/hooks/useCoordinatorStatus";
 import { COORDINATORS_HERO_SLIDES, PARTNERS_HERO_SLIDES } from "@/data/hero-banners";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   CheckCircle2,
   ArrowRight,
+  PlusCircle,
+  LayoutDashboard,
+  Clock3,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -23,6 +28,7 @@ import {
 } from "@/components/ui/select";
 
 export const COORDINATOR_TERRITORIES = [
+  { value: "Qatar (Doha & Lusail)", label: "Qatar (Doha · Al Mansoura, Najma, Lusail)" },
   { value: "United States (USA)", label: "United States (USA · FL, NY, CA)" },
   { value: "United Kingdom (UK)", label: "United Kingdom (London & England)" },
   { value: "Canada", label: "Canada (Toronto, Vancouver, Montreal)" },
@@ -37,10 +43,17 @@ export const PARTNER_TERRITORIES = COORDINATOR_TERRITORIES;
 const EXPERIENCE_OPTIONS = [
   { value: "1-2 years", label: "1 - 2 years" },
   { value: "3-5 years", label: "3 - 5 years" },
-  { value: "5+ years", label: "5+ years (Senior Broker)" },
+  { value: "5+ years", label: "5+ years (Senior Coordinator)" },
 ];
 
 export function CoordinatorsClient() {
+  const { data: coordStatus } = useCoordinatorStatus();
+  const isAlreadyCoordinator = Boolean(coordStatus?.isCoordinator);
+  const isPendingApplication =
+    !isAlreadyCoordinator &&
+    Boolean(coordStatus?.authenticated) &&
+    coordStatus?.partnerInfo?.status === "pending_review";
+
   const [fullName, setFullName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [email, setEmail] = useState("");
@@ -74,8 +87,8 @@ export function CoordinatorsClient() {
         }),
       });
 
-      const waMsg = `Hi PropGrowth Lab team, I want to apply as a Coordinator in ${territory}. Name: ${fullName}, Experience: ${experience}, WhatsApp: ${whatsapp}, Email: ${email}`;
-      window.open(`https://wa.me/8801330807372?text=${encodeURIComponent(waMsg)}`, "_blank");
+      const waMsg = `Hi PropGrower team, I want to apply as a Coordinator in ${territory}. Name: ${fullName}, Experience: ${experience}, WhatsApp: ${whatsapp}, Email: ${email}`;
+      window.open(`https://wa.me/97431468133?text=${encodeURIComponent(waMsg)}`, "_blank");
       toast.success("Application submitted! Our coordinator team will review your profile within 24 hours.");
       setFullName("");
       setWhatsapp("");
@@ -89,6 +102,9 @@ export function CoordinatorsClient() {
 
   return (
     <div className="w-full flex flex-col bg-[#fbfbfa] overflow-hidden">
+      {/* ================= ACTIVE COORDINATOR STATUS BANNER ================= */}
+      <CoordinatorStatusBanner />
+
       {/* ================= HERO CAROUSEL ================= */}
       <HeroBannerCarousel slides={COORDINATORS_HERO_SLIDES || PARTNERS_HERO_SLIDES} />
 
@@ -100,7 +116,7 @@ export function CoordinatorsClient() {
               Transparent Economics
             </Badge>
             <h2 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
-              Traditional Agency vs. PropGrowth Coordinator Model
+              Traditional Agency vs. PropGrower Coordinator Model
             </h2>
             <p className="text-xs sm:text-sm text-stone-600 mt-2">
               Why independent top-producing agents choose to partner with our digital engine.
@@ -136,7 +152,7 @@ export function CoordinatorsClient() {
               </ul>
             </Card>
 
-            {/* PropGrowth Partner Model */}
+            {/* PropGrower Partner Model */}
             <Card className="p-6 sm:p-8 rounded-3xl border-2 border-amber-500 bg-amber-50/20 shadow-xl shadow-amber-500/10 relative overflow-visible mt-3 sm:mt-0">
               <div className="absolute -top-3.5 right-6 z-20 pointer-events-none">
                 <span className="px-3.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-md border-2 border-white whitespace-nowrap">
@@ -145,7 +161,7 @@ export function CoordinatorsClient() {
               </div>
               <div className="pb-4 border-b border-amber-200/70">
                 <span className="text-xs font-bold text-amber-800 font-mono uppercase tracking-wider">
-                  PropGrowth Territory Coordinator
+                  PropGrower Territory Coordinator
                 </span>
                 <h3 className="text-xl font-bold text-stone-900 mt-1">Direct Deal Partnership</h3>
               </div>
@@ -256,16 +272,56 @@ export function CoordinatorsClient() {
 
             <div className="text-center max-w-xl mx-auto mb-8">
               <Badge className="bg-amber-500/10 text-amber-800 border border-amber-500/30 font-mono text-[11px] uppercase tracking-wider mb-3 rounded-[4px]">
-                Coordinator Application
+                {isAlreadyCoordinator
+                  ? "Verified Coordinator Account"
+                  : isPendingApplication
+                  ? "Application Pending Review"
+                  : "Coordinator Application"}
               </Badge>
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-stone-950">
-                Apply to Become an Exclusive Territory Coordinator
+                {isAlreadyCoordinator
+                  ? "You Are Already an Active Territory Coordinator"
+                  : isPendingApplication
+                  ? "Your Coordinator Application Is Under Review"
+                  : "Apply to Become an Exclusive Territory Coordinator"}
               </h2>
               <p className="text-xs sm:text-sm text-stone-600 mt-2">
-                We accept only 2 licensed agents per city territory to prevent internal competition and guarantee deal volume.
+                {isAlreadyCoordinator
+                  ? `You are onboarded under ${coordStatus?.partnerInfo?.territory || "our Coordinator Network"} (${coordStatus?.partnerInfo?.agreedSplit || "70/30"} split). No need to apply again — submit field-scouted rooms directly from your workspace.`
+                  : isPendingApplication
+                  ? `We already received your application for ${coordStatus?.partnerInfo?.territory || "your territory"}. Duplicate submissions are disabled while our team reviews your profile.`
+                  : "We accept only 2 licensed agents per city territory to prevent internal competition and guarantee deal volume."}
               </p>
             </div>
 
+            {isAlreadyCoordinator ? (
+              <div className="max-w-lg mx-auto rounded-2xl bg-emerald-50/90 border border-emerald-200 p-6 text-center space-y-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">
+                  <CheckCircle2 className="w-4 h-4" />
+                  Connected & Verified Coordinator
+                </div>
+                <p className="text-xs text-emerald-950 leading-relaxed">
+                  Upload vacant room photos, walkthrough videos, rent & features from your field visits. We run organic & Meta ads, filter tenants, and route serious viewers to your WhatsApp.
+                </p>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+                  <Link href="/dashboard?tab=coordinator#submit-listing" className="w-full sm:w-auto">
+                    <Button className="w-full bg-stone-950 hover:bg-stone-800 text-white font-bold text-xs h-11 px-5 rounded-xl cursor-pointer">
+                      <PlusCircle className="w-4 h-4 mr-1.5 text-amber-400" />
+                      Submit Field Room Listing
+                    </Button>
+                  </Link>
+                  <Link href="/dashboard?tab=coordinator" className="w-full sm:w-auto">
+                    <Button
+                      variant="outline"
+                      className="w-full border-emerald-300 bg-white text-emerald-900 hover:bg-emerald-100/60 font-semibold text-xs h-11 px-5 rounded-xl cursor-pointer"
+                    >
+                      <LayoutDashboard className="w-4 h-4 mr-1.5" />
+                      Open Coordinator Workspace
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            ) : (
             <form onSubmit={handleSubmit} className="space-y-4 max-w-lg mx-auto">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -371,17 +427,27 @@ export function CoordinatorsClient() {
 
               <Button
                 type="submit"
-                disabled={isSubmitting}
-                className="w-full h-11 sm:h-12 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-bold rounded-xl text-xs sm:text-sm mt-4 shadow-lg shadow-amber-500/25 cursor-pointer flex items-center justify-center gap-2 border-0 transition-transform active:scale-95"
+                disabled={isSubmitting || isPendingApplication}
+                className="w-full h-11 sm:h-12 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 disabled:opacity-60 disabled:cursor-not-allowed text-stone-950 font-bold rounded-xl text-xs sm:text-sm mt-4 shadow-lg shadow-amber-500/25 cursor-pointer flex items-center justify-center gap-2 border-0 transition-transform active:scale-95"
               >
-                <span>{isSubmitting ? "Submitting Application..." : "Submit Coordinator Application"}</span>
-                <ArrowRight className="w-4 h-4 ml-1" />
+                {isPendingApplication ? (
+                  <>
+                    <Clock3 className="w-4 h-4" />
+                    <span>Application Already Submitted (Pending Review)</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{isSubmitting ? "Submitting Application..." : "Submit Coordinator Application"}</span>
+                    <ArrowRight className="w-4 h-4 ml-1" />
+                  </>
+                )}
               </Button>
 
               <p className="text-[11px] text-center text-stone-500 pt-2">
                 No upfront fee required. Applications are reviewed within 24 business hours.
               </p>
             </form>
+            )}
           </div>
         </div>
       </section>

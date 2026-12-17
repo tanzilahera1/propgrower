@@ -41,7 +41,7 @@ export function PropGrowthLogo({
       className={`inline-flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 group transition-opacity hover:opacity-95 active:scale-[0.98] ${
         layout === "vertical" ? "flex-col text-center" : "flex-row"
       } ${className}`}
-      aria-label="PropGrowth Lab"
+      aria-label="PropGrower"
     >
       {/* ================= LOGO IMAGE (ROUNDED FULL, ZERO BORDER, ZERO PADDING) ================= */}
       <div
@@ -49,7 +49,7 @@ export function PropGrowthLogo({
       >
         <Image
           src="/logo.png"
-          alt="PropGrowth Lab"
+          alt="PropGrower"
           width={currentSize.width}
           height={currentSize.height}
           priority
@@ -69,14 +69,7 @@ export function PropGrowthLogo({
                   : "bg-gradient-to-r from-amber-600 via-amber-500 to-amber-700"
               }`}
             >
-              PropGrowth
-            </span>
-            <span
-              className={`font-semibold ml-1.5 ${
-                theme === "dark" ? "text-white" : "text-stone-900"
-              }`}
-            >
-              Lab
+              PropGrower
             </span>
           </div>
 

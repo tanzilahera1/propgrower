@@ -12,12 +12,14 @@ export async function GET() {
 
     await connectToDatabase();
     const user = await UserModel.findOne({ email: session.user.email.toLowerCase() }).select(
-      "-password -resetToken -resetTokenExpiry"
+      "-resetToken -resetTokenExpiry"
     );
 
     if (!user) {
       return NextResponse.json({ message: "User not found" }, { status: 404 });
     }
+
+    const hasPassword = Boolean(user.password && user.password.trim().length > 0);
 
     return NextResponse.json({
       success: true,
@@ -31,7 +33,7 @@ export async function GET() {
         territories: Array.isArray(user.territories) ? user.territories : [],
         isSubscribed: user.isSubscribed,
         status: user.status,
-        hasPassword: Boolean(user.password),
+        hasPassword,
         createdAt: user.createdAt,
       },
     });

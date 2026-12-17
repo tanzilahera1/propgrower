@@ -31,7 +31,7 @@ const rawBaseUrl =
   process.env.NEXT_PUBLIC_APP_URL ||
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.NEXT_PUBLIC_BASE_URL ||
-  "https://propgrowthlab.com";
+  "https://propgrower.com";
 const siteUrl = rawBaseUrl.startsWith("http://") || rawBaseUrl.startsWith("https://")
   ? rawBaseUrl
   : `https://${rawBaseUrl}`;
@@ -39,13 +39,13 @@ const siteUrl = rawBaseUrl.startsWith("http://") || rawBaseUrl.startsWith("https
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "PropGrowth Lab | 360° PropTech Systems & Hospitality Growth Engine",
-    template: "%s | PropGrowth Lab",
+    default: "PropGrower | 360° PropTech Systems & Hospitality Growth Engine",
+    template: "%s | PropGrower",
   },
   description:
     "48-hour turnkey booking engines, direct guest acquisition (0% Airbnb fees), daily verified broker lead quotas, and 70/30 territory coordinator closing network across the USA, UK, Canada, Australia, EU, and UAE.",
   keywords: [
-    "PropGrowth Lab",
+    "PropGrower",
     "PropTech",
     "Luxury Villa Rental",
     "Resort Marketing",
@@ -56,9 +56,9 @@ export const metadata: Metadata = {
     "Eliminate Airbnb Fees",
     "Territory Coordinator Network 70/30",
   ],
-  authors: [{ name: "PropGrowth Lab" }],
-  creator: "PropGrowth Lab",
-  publisher: "PropGrowth Lab",
+  authors: [{ name: "PropGrower" }],
+  creator: "PropGrower",
+  publisher: "PropGrower",
   formatDetection: {
     email: false,
     address: false,
@@ -80,20 +80,20 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "PropGrowth Lab",
+    title: "PropGrower",
   },
   openGraph: {
-    title: "PropGrowth Lab | 360° PropTech Systems & Hospitality Growth Engine",
+    title: "PropGrower | 360° PropTech Systems & Hospitality Growth Engine",
     description:
       "48-hour turnkey booking engines, direct guest acquisition (0% Airbnb fees), daily verified broker lead quotas, and 70/30 territory coordinator closing network.",
     url: siteUrl,
-    siteName: "PropGrowth Lab",
+    siteName: "PropGrower",
     images: [
       {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "PropGrowth Lab",
+        alt: "PropGrower",
       },
     ],
     locale: "en_US",
@@ -101,11 +101,11 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "PropGrowth Lab | 360° PropTech Systems & Hospitality Growth Engine",
+    title: "PropGrower | 360° PropTech Systems & Hospitality Growth Engine",
     description:
       "48-hour turnkey booking engines, direct guest acquisition (0% Airbnb fees), daily verified broker lead quotas, and 70/30 territory coordinator closing network.",
     images: ["/og.png"],
-    creator: "@propgrowthlab",
+    creator: "@propgrower",
   },
 };
 
@@ -113,21 +113,21 @@ export const metadata: Metadata = {
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "PropGrowth Lab",
-  alternateName: "PGL",
+  name: "PropGrower",
+  alternateName: "PG",
   url: siteUrl,
   logo: `${siteUrl}/logo.png`,
   description:
     "The 360° Tech & Performance Growth Engine for Luxury Stays, Villas & Real Estate.",
   contactPoint: {
     "@type": "ContactPoint",
-    telephone: "+8801330807372",
+    telephone: "+97431468133",
     contactType: "customer service",
     contactOption: "WhatsApp",
     availableLanguage: ["English", "Arabic", "Portuguese"],
   },
   sameAs: [
-    "https://twitter.com/propgrowthlab",
+    "https://twitter.com/propgrower",
     "https://github.com/tanzilahera1/propgrowthlab",
   ],
 };
@@ -135,7 +135,7 @@ const organizationSchema = {
 const webSiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "PropGrowth Lab",
+  name: "PropGrower",
   url: siteUrl,
   potentialAction: {
     "@type": "SearchAction",

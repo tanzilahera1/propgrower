@@ -327,8 +327,8 @@ export function LocalRentClient({ slug }: LocalRentClientProps) {
   const getWhatsAppShareLink = () => {
     if (!generatedTicket) return "#";
     const cleanDistrict = (selectedDistrict || selectedArea).replace(/^\d+\.\s*/, "").trim();
-    const msg = `Hello PropGrowth Lab Concierge! I just requested a room in ${config.countryName} > ${selectedMunicipality} > ${cleanDistrict} under Ticket #${generatedTicket.ticketId}. Please connect me with verified options and moving assistance.`;
-    return `https://wa.me/8801330807372?text=${encodeURIComponent(msg)}`;
+    const msg = `Hello PropGrower Concierge! I just requested a room in ${config.countryName} > ${selectedMunicipality} > ${cleanDistrict} under Ticket #${generatedTicket.ticketId}. Please connect me with verified options and moving assistance.`;
+    return `https://wa.me/97431468133?text=${encodeURIComponent(msg)}`;
   };
 
   return (
@@ -451,7 +451,7 @@ export function LocalRentClient({ slug }: LocalRentClientProps) {
           <div className="bg-stone-900 text-white px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-lg bg-amber-500 flex items-center justify-center font-black text-stone-950 text-xs">
-                PGL
+                PG
               </div>
               <div>
                 <div className="font-bold text-xs sm:text-sm">
@@ -784,7 +784,7 @@ export function LocalRentClient({ slug }: LocalRentClientProps) {
               </Button>
               <div className="text-center text-[11px] text-stone-500 mt-2 flex items-center justify-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Zero advance fees. Inspect before finalizing. Protected by PropGrowth Protocol.</span>
+                <span>Zero advance fees. Inspect before finalizing. Protected by PropGrower Protocol.</span>
               </div>
             </div>
 

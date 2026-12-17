@@ -9,10 +9,10 @@ const coordinatorsFaqSchema = {
   mainEntity: [
     {
       "@type": "Question",
-      name: "How does the PropGrowth Lab 70/30 commission split work?",
+      name: "How does the PropGrower 70/30 commission split work?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Under our coordinator partnership, you retain a guaranteed 70% of the total closed transaction commission on all property leases, room rentals, and sales. PropGrowth Lab retains 30% to offset advertising spend, tech infrastructure, and inbound qualification.",
+        text: "Under our coordinator partnership, you retain a guaranteed 70% of the total closed transaction commission on all property leases, room rentals, and sales. PropGrower retains 30% to offset advertising spend, tech infrastructure, and inbound qualification.",
       },
     },
     {
@@ -43,9 +43,9 @@ const coordinatorsFaqSchema = {
 };
 
 export const metadata: Metadata = {
-  title: "The Coordinator Network | PropGrowth Lab",
+  title: "The Coordinator Network | PropGrower",
   description:
-    "Join PropGrowth Lab as an exclusive real estate and room rental coordinator across the USA, UK, Canada, Australia, EU, and UAE. You manage local viewings; keep guaranteed 70% commission (70/30 split).",
+    "Join PropGrower as an exclusive real estate and room rental coordinator across the USA, UK, Canada, Australia, EU, and UAE. You manage local viewings; keep guaranteed 70% commission (70/30 split).",
   keywords: [
     "real estate coordinator network",
     "exclusive territory coordinator",
@@ -54,20 +54,20 @@ export const metadata: Metadata = {
     "property viewing coordinator",
   ],
   alternates: {
-    canonical: "https://propgrowthlab.com/coordinators",
+    canonical: "https://propgrower.com/coordinators",
   },
   openGraph: {
-    title: "The Coordinator Network | PropGrowth Lab",
+    title: "The Coordinator Network | PropGrower",
     description:
       "Coordinate pre-qualified high-budget property leases and rooms on the ground and keep a guaranteed 70% commission.",
-    url: "https://propgrowthlab.com/coordinators",
-    siteName: "PropGrowth Lab",
+    url: "https://propgrower.com/coordinators",
+    siteName: "PropGrower",
     images: [
       {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "PropGrowth Lab",
+        alt: "PropGrower",
       },
     ],
     locale: "en_US",

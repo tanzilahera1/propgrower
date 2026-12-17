@@ -17,10 +17,10 @@ export function CookiesClient() {
   return (
     <LegalLayout
       title="Cookie Policy & Web Storage Usage"
-      subtitle="How PropGrowth Lab utilizes privacy-first technical cookies to power sub-second page performance and secure territory browsing."
+      subtitle="How PropGrower utilizes privacy-first technical cookies to power sub-second page performance and secure territory browsing."
       effectiveDate="March 1, 2026"
       badge="Cookie & Web Storage Policy"
-      summary="PropGrowth Lab uses only essential technical cookies and privacy-first web performance telemetry. We do not use intrusive third-party cross-site advertising trackers or sell your device fingerprint to ad networks."
+      summary="PropGrower uses only essential technical cookies and privacy-first web performance telemetry. We do not use intrusive third-party cross-site advertising trackers or sell your device fingerprint to ad networks."
       toc={TOC}
     >
       <div className="space-y-12 text-stone-700 leading-relaxed text-sm sm:text-base">
@@ -108,7 +108,7 @@ export function CookiesClient() {
               Privacy-First Architecture
             </p>
             <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
-              PropGrowth Lab does <strong>not deploy cross-site tracking cookies, third-party data broker beacons, or invasive behavior-profiling trackers</strong>. We respect your browser&apos;s &quot;Do Not Track&quot; (DNT) and Global Privacy Control (GPC) headers by default.
+              PropGrower does <strong>not deploy cross-site tracking cookies, third-party data broker beacons, or invasive behavior-profiling trackers</strong>. We respect your browser&apos;s &quot;Do Not Track&quot; (DNT) and Global Privacy Control (GPC) headers by default.
             </p>
           </div>
         </section>
@@ -169,8 +169,8 @@ export function CookiesClient() {
             We may periodically update this Cookie Policy to reflect new regulatory requirements or web platform enhancements. Significant amendments will be accompanied by an updated effective date at the top of this document.
           </p>
           <div className="p-4 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm">
-            <p><strong className="text-stone-900">Questions regarding cookies:</strong> privacy@propgrowthlab.com</p>
-            <p className="text-stone-500 text-[11px] font-mono mt-1">PropGrowth Lab Global Compliance Directorate</p>
+            <p><strong className="text-stone-900">Questions regarding cookies:</strong> contact@propgrower.com</p>
+            <p className="text-stone-500 text-[11px] font-mono mt-1">PropGrower Global Compliance Directorate</p>
           </div>
         </section>
       </div>

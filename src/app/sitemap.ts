@@ -4,7 +4,7 @@ import { getAllTerritoryIds } from "@/data/territories";
 import { getAllRentalCitySlugs } from "@/data/rentalCities";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://propgrowthlab.com";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://propgrower.com";
   const now = new Date();
 
   // Static core routes

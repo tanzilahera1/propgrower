@@ -85,9 +85,23 @@ export function PublicNavbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [lastScrollY]);
 
+  useEffect(() => {
+    const header = document.getElementById("public-navbar-header");
+    window.dispatchEvent(
+      new CustomEvent("publicnavbar-visibility", {
+        detail: {
+          visible: isVisible,
+          height: header?.offsetHeight || 56,
+        },
+      })
+    );
+  }, [isVisible]);
+
   return (
     <>
       <header
+        id="public-navbar-header"
+        data-visible={isVisible ? "1" : "0"}
         className={`fixed top-0 left-0 right-0 z-50 w-full transition-transform duration-300 ease-in-out ${
         isVisible ? "translate-y-0" : "-translate-y-full"
       } ${

@@ -70,7 +70,7 @@ export function PublicFooter() {
                 <LinkedInIcon size="16" />
               </a>
               <a
-                href="https://wa.me/8801330807372"
+                href="https://wa.me/97431468133"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-colors"
@@ -178,7 +178,7 @@ export function PublicFooter() {
 
         {/* ================= BOTTOM BAR ================= */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>© 2026 <span className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500">PropGrowth Lab</span>. All rights reserved.</p>
+          <p>© 2026 <span className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500">PropGrower</span>. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <span className="text-stone-400 hidden md:inline">Enterprise PropTech & Media</span>
             <Link

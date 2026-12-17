@@ -98,14 +98,14 @@ export function TerritoryPartnerClient({ territory }: Props) {
       // Continue to WhatsApp even if network fails
     }
 
-    const waMsg = `Hi PropGrowth Lab team, I want to lock in the exclusive Territory Coordinator allocation for ${territory.name}.
+    const waMsg = `Hi PropGrower team, I want to lock in the exclusive Territory Coordinator allocation for ${territory.name}.
 Name: ${fullName}
 Brokerage: ${brokerageName || "Independent Broker"}
 Experience: ${experience}
 WhatsApp: ${whatsapp}
 Email: ${email}`;
 
-    window.open(`https://wa.me/8801330807372?text=${encodeURIComponent(waMsg)}`, "_blank");
+    window.open(`https://wa.me/97431468133?text=${encodeURIComponent(waMsg)}`, "_blank");
     toast.success("Allocation application initiated! Opening WhatsApp direct concierge.");
     setIsSubmitting(false);
   };
@@ -217,7 +217,7 @@ Email: ${email}`;
               {territory.shortName} 70/30 Commission Calculator
             </h2>
             <p className="text-xs sm:text-sm text-stone-600">
-              Calculate your retained take-home income per transaction closed through PropGrowth Lab pre-screened client dispatches.
+              Calculate your retained take-home income per transaction closed through PropGrower pre-screened client dispatches.
             </p>
           </div>
 
@@ -256,7 +256,7 @@ Email: ${email}`;
               </div>
 
               <div className="p-4 rounded-xl bg-stone-50 border border-stone-200/80 space-y-1">
-                <span className="text-[11px] font-mono uppercase text-stone-500 font-semibold">PropGrowth Lab (30%)</span>
+                <span className="text-[11px] font-mono uppercase text-stone-500 font-semibold">PropGrower (30%)</span>
                 <div className="text-2xl font-extrabold text-stone-700">
                   {territory.currency}{Math.round(dealCommission * 0.3).toLocaleString()}
                 </div>

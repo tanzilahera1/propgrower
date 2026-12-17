@@ -32,6 +32,36 @@ export interface TerritoryData {
 
 export const TERRITORIES_DATA: TerritoryData[] = [
   {
+    id: "doha",
+    name: "Qatar (Doha & Lusail)",
+    shortName: "Doha, Qatar",
+    country: "Qatar",
+    flag: "🇶🇦",
+    currency: "QAR ",
+    currencyCode: "QAR",
+    slotsRemaining: 1,
+    totalBrokers: 2,
+    avgDealSize: "2,200 QAR / mo",
+    avgSaleCommission: "1,500 QAR",
+    activeLeadsMonthly: "420+",
+    cities: ["Doha", "Lusail", "Al Wakrah", "The Pearl"],
+    keyDistricts: ["Najma & Mansoura", "Al Sadd & Bin Mahmoud", "West Bay & Lusail"],
+    starterPrice: 99,
+    goldPrice: 199,
+    platinumPrice: 499,
+    description: "High-velocity room rental, bedspace, and expat apartment placement across Doha metro corridors. 1 Verified Coordinator active; 1 slot remaining.",
+    leadVolumeBreakdown: {
+      tenantsPct: "78%",
+      buyersPct: "10%",
+      corporatePct: "12%",
+    },
+    sampleRecentLeads: [
+      { role: "Master Room · Metro Walk", budget: "2,400 QAR/mo", location: "Najma, Doha", verifiedTime: "5m ago" },
+      { role: "Executive Studio", budget: "3,500 QAR/mo", location: "Al Sadd, Doha", verifiedTime: "18m ago" },
+      { role: "Shared Partition · Expat", budget: "1,350 QAR/mo", location: "Mansoura, Doha", verifiedTime: "42m ago" },
+    ],
+  },
+  {
     id: "usa",
     name: "USA (Miami, New York, Los Angeles)",
     shortName: "United States",

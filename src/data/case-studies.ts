@@ -47,9 +47,9 @@ export const CASE_STUDIES: CaseStudy[] = [
       { label: "Average Stay Value", value: "$4,250", sublabel: "+22% RevPAR increase" },
     ],
     executiveSummary:
-      "Serena Cliffside Villas is a 5-suite ultra-luxury private sanctuary perched above Uluwatu's surf breaks. Despite near 80% occupancy, over $4,000 to $5,000 every month was evaporating in intermediary fees to Airbnb and Booking.com. PropGrowth Lab engineered an institutional direct booking engine, automated VIP WhatsApp concierge routing, and tailored high-net-worth guest acquisition funnels, fundamentally reclaiming margin control.",
+      "Serena Cliffside Villas is a 5-suite ultra-luxury private sanctuary perched above Uluwatu's surf breaks. Despite near 80% occupancy, over $4,000 to $5,000 every month was evaporating in intermediary fees to Airbnb and Booking.com. PropGrower engineered an institutional direct booking engine, automated VIP WhatsApp concierge routing, and tailored high-net-worth guest acquisition funnels, fundamentally reclaiming margin control.",
     clientQuote:
-      "Before PropGrowth Lab, Airbnb and Booking.com were taking over $4,000 every month from our hard-earned villa revenue. Within 90 days of launching our direct booking engine, high-net-worth guests began booking direct on WhatsApp and Stripe with zero hesitation. Our calendar is thriving, and our net profit margin surged.",
+      "Before PropGrower, Airbnb and Booking.com were taking over $4,000 every month from our hard-earned villa revenue. Within 90 days of launching our direct booking engine, high-net-worth guests began booking direct on WhatsApp and Stripe with zero hesitation. Our calendar is thriving, and our net profit margin surged.",
     clientAuthor: "Made Wardana",
     clientRole: "Managing Director · Serena Hospitality",
     challenges: [
@@ -110,9 +110,9 @@ export const CASE_STUDIES: CaseStudy[] = [
       { label: "Repeat Guest Retention", value: "41%", sublabel: "VIP seasonal early-access" },
     ],
     executiveSummary:
-      "Chalet Horizon is a premier 7-bedroom ski-in/ski-out chalet in Zermatt commanding $1,500 to $2,800/night. Relying on luxury holiday aggregators meant sacrificing up to $15,000 monthly in platform cuts. PropGrowth Lab designed a high-converting digital showroom featuring 3D virtual walkthroughs, direct wire/crypto payment rails, and an automated private guest re-booking loop.",
+      "Chalet Horizon is a premier 7-bedroom ski-in/ski-out chalet in Zermatt commanding $1,500 to $2,800/night. Relying on luxury holiday aggregators meant sacrificing up to $15,000 monthly in platform cuts. PropGrower designed a high-converting digital showroom featuring 3D virtual walkthroughs, direct wire/crypto payment rails, and an automated private guest re-booking loop.",
     clientQuote:
-      "Ski guests booking multi-thousand dollar weekly stays demand instant, bespoke concierge service. PropGrowth Lab built us an ultra-luxury digital presence that matches our physical property. Our peak winter weeks were fully booked direct before December even arrived.",
+      "Ski guests booking multi-thousand dollar weekly stays demand instant, bespoke concierge service. PropGrower built us an ultra-luxury digital presence that matches our physical property. Our peak winter weeks were fully booked direct before December even arrived.",
     clientAuthor: "Christian Sommer",
     clientRole: "Host & Principal Owner · Chalet Horizon",
     challenges: [
@@ -173,9 +173,9 @@ export const CASE_STUDIES: CaseStudy[] = [
       { label: "Mobile Conversion Rate", value: "4.9%", sublabel: "3.1x above industry average" },
     ],
     executiveSummary:
-      "The Palms Villa Estate is an 8-suite luxury compound in Marbella's Golden Mile. Despite strong peak summer demand, shoulder seasons experienced steep revenue drops due to OTA algorithmic downranking. PropGrowth Lab implemented our Full Growth ($697/mo) engine: bespoke Next.js direct portal, targeted Meta luxury ads in high-wealth European corridors, and automated high-ticket WhatsApp lead nurturing.",
+      "The Palms Villa Estate is an 8-suite luxury compound in Marbella's Golden Mile. Despite strong peak summer demand, shoulder seasons experienced steep revenue drops due to OTA algorithmic downranking. PropGrower implemented our Full Growth ($697/mo) engine: bespoke Next.js direct portal, targeted Meta luxury ads in high-wealth European corridors, and automated high-ticket WhatsApp lead nurturing.",
     clientQuote:
-      "We were skeptical about running paid advertising for a luxury villa until PropGrowth Lab deployed their growth system. Our calendar is booked 6 months ahead, shoulder season vacancy is eliminated, and we retain 100% direct relationships with every guest.",
+      "We were skeptical about running paid advertising for a luxury villa until PropGrower deployed their growth system. Our calendar is booked 6 months ahead, shoulder season vacancy is eliminated, and we retain 100% direct relationships with every guest.",
     clientAuthor: "Elena Ruiz",
     clientRole: "Managing Director · The Palms Marbella",
     challenges: [

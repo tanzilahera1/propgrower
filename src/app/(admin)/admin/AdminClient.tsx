@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
+import SidebarEdgeToggle from "@/components/admin/SidebarEdgeToggle";
 import {
   Layout,
   Menu,
@@ -60,6 +61,8 @@ import {
   SafetyCertificateOutlined,
   LinkOutlined,
   CarOutlined,
+  ShoppingCartOutlined,
+  AppstoreOutlined,
 } from "@ant-design/icons";
 
 const { Sider } = Layout;
@@ -497,7 +500,7 @@ const INITIAL_ADMIN_USERS: AdminUserItem[] = [
   {
     id: "usr-1",
     name: "Alexander Cole",
-    email: "alexander@propgrowthlab.com",
+    email: "alexander@propgrower.com",
     role: "Platform Owner",
     territories: ["Global (All Territories)"],
     status: "Active",
@@ -506,7 +509,7 @@ const INITIAL_ADMIN_USERS: AdminUserItem[] = [
   {
     id: "usr-2",
     name: "Sarah Jenkins",
-    email: "sarah.j@propgrowthlab.com",
+    email: "sarah.j@propgrower.com",
     role: "Head of Brokerage",
     territories: ["USA", "Canada"],
     status: "Active",
@@ -515,7 +518,7 @@ const INITIAL_ADMIN_USERS: AdminUserItem[] = [
   {
     id: "usr-3",
     name: "Oliver Wright",
-    email: "oliver.w@propgrowthlab.com",
+    email: "oliver.w@propgrower.com",
     role: "Lead Dispatcher",
     territories: ["UK", "EU"],
     status: "Active",
@@ -524,7 +527,7 @@ const INITIAL_ADMIN_USERS: AdminUserItem[] = [
   {
     id: "usr-4",
     name: "Fatima Al-Sayed",
-    email: "fatima@propgrowthlab.com",
+    email: "fatima@propgrower.com",
     role: "Finance Auditor",
     territories: ["UAE", "Australia"],
     status: "Active",
@@ -576,8 +579,12 @@ export default function AdminClient() {
   const initialTab = searchParams.get("tab") || "overview";
   const [activeTab, setActiveTabState] = useState<string>(initialTab);
 
-  // Sync tab with URL without full page reload
+  // Sync tab with URL without full page reload (or navigate to dedicated sub-routes)
   const setActiveTab = (tab: string) => {
+    if (tab.startsWith("route:")) {
+      router.push(tab.slice(6));
+      return;
+    }
     setActiveTabState(tab);
     const newUrl = tab === "overview" ? "/admin" : `/admin?tab=${tab}`;
     router.replace(newUrl, { scroll: false });
@@ -600,7 +607,7 @@ export default function AdminClient() {
   const { data: session } = useSession();
   const currentUser = session?.user;
   const currentUserName = currentUser?.name || "Alexander Cole";
-  const currentUserEmail = currentUser?.email || "alexander@propgrowthlab.com";
+  const currentUserEmail = currentUser?.email || "alexander@propgrower.com";
   const currentUserRole = currentUser?.role || "Platform Owner";
   const currentUserInitial = currentUserName.slice(0, 2).toUpperCase();
 
@@ -792,7 +799,7 @@ export default function AdminClient() {
     link.setAttribute("href", encodedUri);
     link.setAttribute(
       "download",
-      `PropGrowth-Leads-Audit-${new Date().toISOString().slice(0, 10)}.csv`
+      `PropGrower-Leads-Audit-${new Date().toISOString().slice(0, 10)}.csv`
     );
     document.body.appendChild(link);
     link.click();
@@ -1125,7 +1132,7 @@ export default function AdminClient() {
   const handleDisburseEscrow = (dealId: string, dealRef: string) => {
     modal.confirm({
       title: "Plan-1 Escrow: Confirm Fund Disbursement",
-      content: `Disburse locked escrow funds for deal ${dealRef}? This triggers automated payout: 70% to Property Host, Broker Commission to Coordinator, and platform fee to PropGrowth Lab.`,
+      content: `Disburse locked escrow funds for deal ${dealRef}? This triggers automated payout: 70% to Property Host, Broker Commission to Coordinator, and platform fee to PropGrower.`,
       okText: "Disburse Funds",
       okType: "primary",
       cancelText: "Cancel",
@@ -1249,6 +1256,29 @@ export default function AdminClient() {
           />
         </span>
       ),
+    },
+    {
+      key: "route:/admin/purchases",
+      icon: <ShoppingCartOutlined className="text-base" />,
+      label: "Template Purchases",
+    },
+    {
+      key: "route:/admin/templates",
+      icon: <AppstoreOutlined className="text-base" />,
+      label: "Template Catalog",
+    },
+    {
+      key: "route:/admin/rooms",
+      icon: <GlobalOutlined className="text-base" />,
+      label: "Find-Room Doha",
+    },
+    {
+      key: "route:/admin/users",
+      icon: <TeamOutlined className="text-base" />,
+      label: "Users Directory",
+    },
+    {
+      type: "divider",
     },
     {
       key: "templates",
@@ -1494,7 +1524,7 @@ export default function AdminClient() {
           </Button>
           <a
             href={`https://wa.me/${record.whatsapp.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-              `Hello ${record.fullName}, this is PropGrowth Lab dispatch regarding your ${record.leadCategory === "room_rental" ? "Room Rental" : "Property"} enquiry (Ticket #${record.ticketId || record.id.slice(-6).toUpperCase()}) in ${record.territory}.`
+              `Hello ${record.fullName}, this is PropGrower dispatch regarding your ${record.leadCategory === "room_rental" ? "Room Rental" : "Property"} enquiry (Ticket #${record.ticketId || record.id.slice(-6).toUpperCase()}) in ${record.territory}.`
             )}`}
             target="_blank"
             rel="noopener noreferrer"
@@ -1518,7 +1548,11 @@ export default function AdminClient() {
   return (
     <div className="min-h-screen flex bg-slate-50 w-full max-w-full overflow-x-hidden">
       {/* ================= DESKTOP SIDEBAR (COLLAPSIBLE / HIDEABLE) ================= */}
-      <aside className="hidden lg:block shrink-0">
+      <aside className="hidden lg:block shrink-0 relative group/sidebar">
+        <SidebarEdgeToggle
+          collapsed={collapsed}
+          onToggle={() => setCollapsed((prev) => !prev)}
+        />
         <Sider
           collapsible
           collapsed={collapsed}
@@ -1527,7 +1561,7 @@ export default function AdminClient() {
           collapsedWidth={76}
           trigger={null}
           theme="light"
-          className="border-r border-slate-200 h-screen sticky top-0 overflow-y-auto flex flex-col justify-between"
+          className="border-r border-slate-200 h-screen sticky top-0 overflow-y-auto no-scrollbar flex flex-col justify-between"
         >
           <div>
             {/* Brand Header */}
@@ -1543,7 +1577,7 @@ export default function AdminClient() {
                 {!collapsed && (
                   <div>
                     <span className="font-bold text-slate-900 tracking-tight text-sm block leading-none">
-                      PropGrowth
+                      PropGrower
                     </span>
                     <span className="text-[10px] text-amber-600 uppercase tracking-widest font-mono font-semibold">
                       Admin Studio
@@ -1612,7 +1646,7 @@ export default function AdminClient() {
             <div className="w-7 h-7 rounded-lg bg-amber-500 flex items-center justify-center text-white font-black text-xs">
               P
             </div>
-            <span className="font-bold text-slate-900 text-sm">PropGrowth Studio</span>
+            <span className="font-bold text-slate-900 text-sm">PropGrower Studio</span>
           </div>
         }
       >
@@ -2276,7 +2310,7 @@ export default function AdminClient() {
                               </Button>
                               <a
                                 href={`https://wa.me/${lead.whatsapp.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                                  `Hello ${lead.fullName}, this is PropGrowth Lab regarding your inquiry (Ticket #${ticketDisplay}) in ${lead.territory}.`
+                                  `Hello ${lead.fullName}, this is PropGrower regarding your inquiry (Ticket #${ticketDisplay}) in ${lead.territory}.`
                                 )}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -2390,7 +2424,7 @@ export default function AdminClient() {
                     Commercial License Key Repository
                   </h2>
                   <p className="text-xs text-slate-500 m-0">
-                    PropGrowth verified turnkey licenses and GitHub repository grants
+                    PropGrower verified turnkey licenses and GitHub repository grants
                   </p>
                 </div>
                 <Button
@@ -2642,7 +2676,7 @@ export default function AdminClient() {
                             onClick={() =>
                               copyToClipboard(
                                 deal.directPaymentLink ||
-                                  `https://propgrowthlab.com/escrow/checkout?dealRef=${deal.dealRef}`
+                                  `https://propgrower.com/escrow/checkout?dealRef=${deal.dealRef}`
                               )
                             }
                             className="text-amber-700 hover:text-amber-900 h-6 px-1.5"
@@ -2858,7 +2892,7 @@ export default function AdminClient() {
 
         {/* Semantic Footer */}
         <footer className="border-t border-slate-200 bg-white py-4 px-4 sm:px-6 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 mt-auto">
-          <span>&copy; 2026 PropGrowth Lab. Enterprise Operations Center.</span>
+          <span>&copy; 2026 PropGrower. Enterprise Operations Center.</span>
           <div className="flex items-center gap-3 font-medium">
             <Link href="/dashboard" className="text-amber-700 hover:underline">
               Switch to Client Dashboard
@@ -3004,7 +3038,7 @@ export default function AdminClient() {
                   icon={<CopyOutlined />}
                   onClick={() => {
                     const tId = selectedLeadForDispatch.ticketId || `TKT-${selectedLeadForDispatch.id.slice(-6).toUpperCase()}`;
-                    const script = `Salam / Hello, verified room lead from PropGrowth Lab:\n• Ticket: #${tId}\n• Tenant: ${selectedLeadForDispatch.fullName}\n• Phone: ${selectedLeadForDispatch.whatsapp}\n• Location: ${selectedLeadForDispatch.territory}\n• Room: ${selectedLeadForDispatch.propertyType}\n• Budget: ${selectedLeadForDispatch.budget}\n• Move-in: ${selectedLeadForDispatch.moveIn}\n*Important:* Please quote Ticket #${tId} during introduction.`;
+                    const script = `Salam / Hello, verified room lead from PropGrower:\n• Ticket: #${tId}\n• Tenant: ${selectedLeadForDispatch.fullName}\n• Phone: ${selectedLeadForDispatch.whatsapp}\n• Location: ${selectedLeadForDispatch.territory}\n• Room: ${selectedLeadForDispatch.propertyType}\n• Budget: ${selectedLeadForDispatch.budget}\n• Move-in: ${selectedLeadForDispatch.moveIn}\n*Important:* Please quote Ticket #${tId} during introduction.`;
                     copyToClipboard(script);
                     message.success("Broker Handoff script copied!");
                   }}
@@ -3018,7 +3052,7 @@ export default function AdminClient() {
                   icon={<CopyOutlined />}
                   onClick={() => {
                     const tId = selectedLeadForDispatch.ticketId || `TKT-${selectedLeadForDispatch.id.slice(-6).toUpperCase()}`;
-                    const script = `Hello ${selectedLeadForDispatch.fullName}, this is PropGrowth Lab quality control regarding Ticket #${tId}. Did our assigned room broker connect with you and arrange a viewing? Confirm with us to activate your partner moving van assistance voucher!`;
+                    const script = `Hello ${selectedLeadForDispatch.fullName}, this is PropGrower quality control regarding Ticket #${tId}. Did our assigned room broker connect with you and arrange a viewing? Confirm with us to activate your partner moving van assistance voucher!`;
                     copyToClipboard(script);
                     message.success("48h Tenant Verification script copied!");
                   }}
@@ -3179,7 +3213,7 @@ export default function AdminClient() {
             label="Corporate Email"
             rules={[{ required: true, type: "email", message: "Valid email required" }]}
           >
-            <Input placeholder="name@propgrowthlab.com" />
+            <Input placeholder="name@propgrower.com" />
           </Form.Item>
 
           <Form.Item name="role" label="System Role">
@@ -3523,7 +3557,7 @@ export default function AdminClient() {
                   size="small"
                   onClick={() => {
                     const tId = inspectedLead.ticketId || `TKT-${inspectedLead.id.slice(-6).toUpperCase()}`;
-                    const script = `Hello, verified room lead from PropGrowth Lab:\n• Ticket: #${tId}\n• Tenant: ${inspectedLead.fullName}\n• Phone: ${inspectedLead.whatsapp}\n• Location: ${inspectedLead.territory}\n• Room: ${inspectedLead.propertyType}\n• Budget: ${inspectedLead.budget}\n• Move-in: ${inspectedLead.moveIn}\n*Important:* Please introduce yourself quoting Ticket #${tId}.`;
+                    const script = `Hello, verified room lead from PropGrower:\n• Ticket: #${tId}\n• Tenant: ${inspectedLead.fullName}\n• Phone: ${inspectedLead.whatsapp}\n• Location: ${inspectedLead.territory}\n• Room: ${inspectedLead.propertyType}\n• Budget: ${inspectedLead.budget}\n• Move-in: ${inspectedLead.moveIn}\n*Important:* Please introduce yourself quoting Ticket #${tId}.`;
                     copyToClipboard(script);
                     message.success("Broker handoff script copied!");
                   }}
@@ -3536,7 +3570,7 @@ export default function AdminClient() {
                   size="small"
                   onClick={() => {
                     const tId = inspectedLead.ticketId || `TKT-${inspectedLead.id.slice(-6).toUpperCase()}`;
-                    const script = `Hello ${inspectedLead.fullName}, this is PropGrowth Lab quality control regarding Ticket #${tId}. Did our assigned room broker connect with you and arrange a viewing? Confirm with us to claim your partner moving van voucher!`;
+                    const script = `Hello ${inspectedLead.fullName}, this is PropGrower quality control regarding Ticket #${tId}. Did our assigned room broker connect with you and arrange a viewing? Confirm with us to claim your partner moving van voucher!`;
                     copyToClipboard(script);
                     message.success("48h Tenant Verification script copied!");
                   }}

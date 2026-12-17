@@ -36,8 +36,8 @@ export function CaseStudyClient({ study }: Props) {
     label: s.title,
   }));
 
-  const auditWhatsAppUrl = `https://wa.me/8801330807372?text=${encodeURIComponent(
-    `Hi PropGrowth Lab team, I reviewed the ${study.title} case study. I own/manage a luxury stay and want a free direct booking audit to stop OTA commission bleed.`
+  const auditWhatsAppUrl = `https://wa.me/97431468133?text=${encodeURIComponent(
+    `Hi PropGrower team, I reviewed the ${study.title} case study. I own/manage a luxury stay and want a free direct booking audit to stop OTA commission bleed.`
   )}`;
 
   return (
@@ -228,7 +228,7 @@ export function CaseStudyClient({ study }: Props) {
             <div className="flex items-center gap-2">
               <Zap className="w-5 h-5 text-emerald-600" />
               <h3 className="text-lg sm:text-2xl font-bold text-stone-950 tracking-tight">
-                The PropGrowth Engineering & Growth Solution
+                The PropGrower Engineering & Growth Solution
               </h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">

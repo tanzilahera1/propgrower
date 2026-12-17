@@ -11,7 +11,7 @@ interface Props {
 
 function buildTerritorySchema(data: ReturnType<typeof getTerritoryById>) {
   if (!data) return null;
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://propgrowthlab.com";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://propgrower.com";
 
   return {
     "@context": "https://schema.org",
@@ -20,7 +20,7 @@ function buildTerritorySchema(data: ReturnType<typeof getTerritoryById>) {
     description: `70/30 commission split real estate and room coordinator network for ${data.name}. Zero upfront desk fees.`,
     provider: {
       "@type": "Organization",
-      name: "PropGrowth Lab",
+      name: "PropGrower",
       url: baseUrl,
     },
     areaServed: {
@@ -47,26 +47,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!data) {
     return {
-      title: "Territory Not Found | PropGrowth Lab Coordinators",
+      title: "Territory Not Found | PropGrower Coordinators",
     };
   }
 
   return {
-    title: `${data.name} Exclusive Coordinator Allocation | PropGrowth Lab`,
+    title: `${data.name} Exclusive Coordinator Allocation | PropGrower`,
     description: `Apply for exclusive territory coordinator allocation in ${data.name}. 70/30 commission split, instant WhatsApp client routing, and capped 2-coordinator exclusivity per territory.`,
     alternates: {
-      canonical: `https://propgrowthlab.com/coordinators/${data.id}`,
+      canonical: `https://propgrower.com/coordinators/${data.id}`,
     },
     openGraph: {
-      title: `${data.name} Coordinator Allocation | PropGrowth Lab`,
+      title: `${data.name} Coordinator Allocation | PropGrower`,
       description: `Exclusive territory allocation in ${data.name}. Keep 70% commission on pre-screened luxury transactions with zero upfront desk fees.`,
-      url: `https://propgrowthlab.com/coordinators/${data.id}`,
+      url: `https://propgrower.com/coordinators/${data.id}`,
       images: [
         {
           url: "/og.png",
           width: 1200,
           height: 630,
-          alt: "PropGrowth Lab",
+          alt: "PropGrower",
         },
       ],
     },

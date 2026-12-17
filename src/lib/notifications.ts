@@ -52,12 +52,12 @@ export async function sendNotification({
         })
         .join("\n");
 
-      const tgText = `🏢 <b>[PropGrowth Lab Instant Dispatch]</b>\n🔥 <b>${title}</b>\n<i>Source: ${source}</i>\n\n${formattedLines}\n\n⚡ <b>Instant Founder Actions:</b>\n${
+      const tgText = `🏢 <b>[PropGrower Instant Dispatch]</b>\n🔥 <b>${title}</b>\n<i>Source: ${source}</i>\n\n${formattedLines}\n\n⚡ <b>Instant Founder Actions:</b>\n${
         waDirectLink ? `👉 <a href="${waDirectLink}"><b>Chat with Client on WhatsApp</b></a>\n` : ""
       }👉 <a href="${NOTION_CRM_URL}"><b>⚡ Open in Notion Deals CRM</b></a>\n\n⏱ <i>${new Date().toLocaleTimeString(
         "en-US",
         { hour: "2-digit", minute: "2-digit" }
-      )} | PropGrowth Engine</i>`;
+      )} | PropGrower Engine</i>`;
 
       const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
         method: "POST",
@@ -90,7 +90,7 @@ export async function sendNotification({
       }));
 
       const discordEmbed = {
-        title: `🏢 PropGrowth Lab: ${title}`,
+        title: `🏢 PropGrower: ${title}`,
         color:
           source === "Lead"
             ? 0x10b981 // Emerald Green
@@ -104,7 +104,7 @@ export async function sendNotification({
         }📋 **[Open Live Record in Notion CRM](${NOTION_CRM_URL})**`,
         fields: discordFields,
         footer: {
-          text: "PropGrowth Lab Auto-Dispatcher • Anti-Cheat Engine",
+          text: "PropGrower Auto-Dispatcher • Anti-Cheat Engine",
         },
         timestamp: new Date().toISOString(),
       };
@@ -113,7 +113,7 @@ export async function sendNotification({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          username: "PropGrowth Lab HQ",
+          username: "PropGrower HQ",
           embeds: [discordEmbed],
         }),
       });

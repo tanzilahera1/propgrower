@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import Lead from "@/models/Lead";
 import AuditLog from "@/models/AuditLog";
+import { PartnerApplication } from "@/models/PartnerApplication";
+import { UserModel } from "@/models/User";
 import { sendNotification } from "@/lib/notifications";
 import { createNotionLead, getNotionLeads } from "@/lib/notionSync";
 
@@ -131,11 +133,13 @@ export async function POST(request: NextRequest) {
     const areaHint = locationDetails?.upazilaOrThana || locationDetails?.districtOrCity || "LOC";
     const ticketId = generateTicketId(countryCode, areaHint);
 
+    const normalizedEmail = email ? email.trim().toLowerCase() : "";
+
     const lead = await Lead.create({
       ticketId,
       fullName: fullName.trim(),
       whatsapp: whatsapp.trim(),
-      email: email ? email.trim() : "",
+      email: normalizedEmail,
       territory: territory || `${locationDetails?.upazilaOrThana || "Central"}, ${locationDetails?.districtOrCity || "City"}`,
       territoryCode: territoryCode || `${countryCode}-${areaHint.slice(0, 3).toUpperCase()}-01`,
       locationDetails: {
@@ -164,34 +168,90 @@ export async function POST(request: NextRequest) {
       source,
     });
 
+    if (leadCategory === "partner_application") {
+      const fallbackEmail =
+        normalizedEmail ||
+        `coordinator.${whatsapp.replace(/[^0-9]/g, "") || ticketId.toLowerCase()}@propgrower.com`;
+      const existingUser = await UserModel.findOne({ email: fallbackEmail })
+        .select("_id")
+        .lean();
+
+      await PartnerApplication.findOneAndUpdate(
+        {
+          $or: [{ email: fallbackEmail }, { whatsapp: whatsapp.trim() }],
+        },
+        {
+          $setOnInsert: {
+            dealsClosed: 0,
+            totalCommissionPaid: 0,
+          },
+          $set: {
+            userId: existingUser ? String(existingUser._id) : undefined,
+            fullName: fullName.trim(),
+            whatsapp: whatsapp.trim(),
+            email: fallbackEmail,
+            territory: territory || "Qatar (Doha & Lusail)",
+            experience: notes || "Field Partner Application",
+            agencyAffiliation: propertyType || "Territory Coordinator (70/30 Split)",
+            agreedSplit: "70/30",
+            notes: notes || "",
+          },
+        },
+        { upsert: true, new: true }
+      );
+    }
+
     // Create Audit Log
     await AuditLog.create({
-      title: `New Room Rental Lead: [${ticketId}]`,
-      detail: `${lead.fullName} (${lead.whatsapp}) requested ${lead.propertyType} in ${lead.territory}. Budget: ${lead.budget}. Mover Required: ${lead.needsMovingService ? "YES" : "NO"}.`,
-      tag: "LEAD_IN",
-      color: "blue",
-      actorEmail: "public-portal@propgrowthlab.com",
+      title:
+        leadCategory === "partner_application"
+          ? `New Coordinator Partner Application: [${ticketId}]`
+          : `New Room Rental Lead: [${ticketId}]`,
+      detail:
+        leadCategory === "partner_application"
+          ? `${lead.fullName} (${lead.whatsapp}) applied for Coordinator Territory: ${lead.territory}. Notes: ${lead.notes}.`
+          : `${lead.fullName} (${lead.whatsapp}) requested ${lead.propertyType} in ${lead.territory}. Budget: ${lead.budget}. Mover Required: ${lead.needsMovingService ? "YES" : "NO"}.`,
+      tag: leadCategory === "partner_application" ? "PARTNER_APP" : "LEAD_IN",
+      color: leadCategory === "partner_application" ? "emerald" : "blue",
+      actorEmail: normalizedEmail || "public-portal@propgrower.com",
     });
 
     // Trigger Telegram & Discord Instant Notification
     try {
-      await sendNotification({
-        title: `New Room Request Ticket [${ticketId}]`,
-        source: "Lead",
-        details: {
-          "Ticket ID": ticketId,
-          "Tenant Name": lead.fullName,
-          "WhatsApp": lead.whatsapp,
-          "Target Hub": countryCode === "QA" ? "🇶🇦 Doha, Qatar" : countryCode === "PT" ? "🇵🇹 Madeira, Portugal" : "🇦🇪 Dubai, UAE",
-          "Target Area": lead.territory,
-          "Room Type": lead.propertyType,
-          "Budget": lead.budget,
-          "Move-in Timeframe": lead.moveInTimeframe,
-          "Luggage Van Voucher": lead.needsMovingService ? "✅ YES (Free Mover Assistance)" : "❌ NO",
-          "Anti-Cheat Shield": "🛡️ Active (Zero Fake Deposit Guarantee)",
-          "Next Founder Action": "1-Click WhatsApp Concierge Bridge",
-        },
-      });
+      if (leadCategory === "partner_application") {
+        await sendNotification({
+          title: `New Coordinator Partner Application [${ticketId}]`,
+          source: "Coordinator",
+          details: {
+            "Ticket ID": ticketId,
+            "Applicant Name": lead.fullName,
+            "WhatsApp": lead.whatsapp,
+            "Email": normalizedEmail || "Not provided",
+            "Target Territory": lead.territory,
+            "Revenue Split": "70% Coordinator / 30% PropGrower",
+            "Notes": lead.notes || "Coordinator partnership inquiry",
+            "Source": lead.source,
+          },
+        });
+      } else {
+        await sendNotification({
+          title: `New Room Request Ticket [${ticketId}]`,
+          source: "Lead",
+          details: {
+            "Ticket ID": ticketId,
+            "Tenant Name": lead.fullName,
+            "WhatsApp": lead.whatsapp,
+            "Target Hub": countryCode === "QA" ? "🇶🇦 Doha, Qatar" : countryCode === "PT" ? "🇵🇹 Madeira, Portugal" : "🇦🇪 Dubai, UAE",
+            "Target Area": lead.territory,
+            "Room Type": lead.propertyType,
+            "Budget": lead.budget,
+            "Move-in Timeframe": lead.moveInTimeframe,
+            "Luggage Van Voucher": lead.needsMovingService ? "✅ YES (Free Mover Assistance)" : "❌ NO",
+            "Anti-Cheat Shield": "🛡️ Active (Zero Fake Deposit Guarantee)",
+            "Next Founder Action": "1-Click WhatsApp Concierge Bridge",
+          },
+        });
+      }
     } catch (notifErr) {
       console.warn("[API /leads] Notification dispatch error:", notifErr);
     }

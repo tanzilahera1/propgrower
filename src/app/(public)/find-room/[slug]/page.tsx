@@ -10,7 +10,7 @@ interface PageProps {
 
 function buildRentalCitySchema(config: ReturnType<typeof getRentalCityConfig>) {
   if (!config) return null;
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://propgrowthlab.com";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://propgrower.com";
 
   return {
     "@context": "https://schema.org",
@@ -73,26 +73,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!config) {
     return {
-      title: "Find Verified Rooms & Apartments | PropGrowth Lab",
+      title: "Find Verified Rooms & Apartments | PropGrower",
       description:
         "Global room rental network with anti-cheat tickets and luggage moving services across Doha, Madeira, Dubai and Tier-1 hubs.",
     };
   }
 
   return {
-    title: `Find Verified Rooms in ${config.name} (${config.countryName}) | PropGrowth Lab`,
+    title: `Find Verified Rooms in ${config.name} (${config.countryName}) | PropGrower`,
     description: config.heroSubheadline,
     openGraph: {
-      title: `${config.flag} Verified Rooms & Bedspaces in ${config.name} - PropGrowth Lab`,
+      title: `${config.flag} Verified Rooms & Bedspaces in ${config.name} - PropGrower`,
       description: config.heroSubheadline,
-      siteName: "PropGrowth Lab Global Rental Network",
+      siteName: "PropGrower Global Rental Network",
       type: "website",
       images: [
         {
           url: "/og.png",
           width: 1200,
           height: 630,
-          alt: "PropGrowth Lab",
+          alt: "PropGrower",
         },
       ],
     },

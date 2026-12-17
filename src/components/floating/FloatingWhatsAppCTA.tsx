@@ -28,9 +28,9 @@ export function FloatingWhatsAppCTA() {
   };
 
   const whatsappUrl =
-    "https://wa.me/8801330807372?text=" +
+    "https://wa.me/97431468133?text=" +
     encodeURIComponent(
-      "Hi PropGrowth Lab team, I would like to inquire about your PropTech systems, turnkey launches, and direct booking growth services."
+      "Hi PropGrower team, I would like to inquire about your PropTech systems, turnkey launches, and direct booking growth services."
     );
 
   return (
@@ -46,7 +46,7 @@ export function FloatingWhatsAppCTA() {
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Chat with PropGrowth Lab on WhatsApp"
+          aria-label="Chat with PropGrower on WhatsApp"
           title="Chat on WhatsApp"
           className="relative w-11 h-11 rounded-full bg-stone-950/95 text-[#25D366] border border-stone-700/80 backdrop-blur-xl shadow-xl shadow-stone-950/30 hover:border-emerald-500/70 hover:shadow-emerald-500/20 hover:scale-105 active:scale-95 transition-all flex items-center justify-center cursor-pointer group"
         >

@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import OwnerRoomListingSection from "@/components/rent/OwnerRoomListingSection";
 
 export function RentHubClient() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -194,7 +195,7 @@ export function RentHubClient() {
         <div className="bg-white rounded-2xl border border-stone-200 p-8 shadow-sm">
           <div className="max-w-3xl mx-auto text-center space-y-3 mb-8">
             <h3 className="text-2xl font-black text-stone-900">
-              How the PropGrowth Lab Anti-Fraud Ticket Protocol Works
+              How the PropGrower Anti-Fraud Ticket Protocol Works
             </h3>
             <p className="text-sm text-stone-600">
               A transparent, win-win marketplace connecting tenants, property hosts, freelance brokers, and moving van operators.
@@ -239,6 +240,9 @@ export function RentHubClient() {
             </div>
           </div>
         </div>
+
+        {/* Owner Room Listings & Live Doha/Madeira/Dubai Inventory */}
+        <OwnerRoomListingSection />
 
       </div>
     </div>

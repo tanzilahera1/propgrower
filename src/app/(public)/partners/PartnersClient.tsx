@@ -85,8 +85,8 @@ export function CoordinatorsClient() {
       });
 
       // Direct WhatsApp coordinator application channel
-      const waMsg = `Hi PropGrowth Lab team, I want to apply as a Coordinator in ${territory}. Name: ${fullName}, Experience: ${experience}, WhatsApp: ${whatsapp}, Email: ${email}`;
-      window.open(`https://wa.me/8801330807372?text=${encodeURIComponent(waMsg)}`, "_blank");
+      const waMsg = `Hi PropGrower team, I want to apply as a Coordinator in ${territory}. Name: ${fullName}, Experience: ${experience}, WhatsApp: ${whatsapp}, Email: ${email}`;
+      window.open(`https://wa.me/97431468133?text=${encodeURIComponent(waMsg)}`, "_blank");
       toast.success("Application submitted! Our coordinator team will review your profile within 24 hours.");
       setFullName("");
       setWhatsapp("");
@@ -111,7 +111,7 @@ export function CoordinatorsClient() {
               Transparent Economics
             </Badge>
             <h2 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
-              Traditional Agency vs. PropGrowth Coordinator Model
+              Traditional Agency vs. PropGrower Coordinator Model
             </h2>
             <p className="text-xs sm:text-sm text-stone-600 mt-2">
               Why independent top-producing agents choose to partner with our digital engine.
@@ -147,7 +147,7 @@ export function CoordinatorsClient() {
               </ul>
             </Card>
 
-            {/* PropGrowth Partner Model */}
+            {/* PropGrower Partner Model */}
             <Card className="p-6 sm:p-8 rounded-3xl border-2 border-amber-500 bg-amber-50/20 shadow-xl shadow-amber-500/10 relative overflow-visible mt-3 sm:mt-0">
               <div className="absolute -top-3.5 right-6 z-20 pointer-events-none">
                 <span className="px-3.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-md border-2 border-white whitespace-nowrap">
@@ -156,7 +156,7 @@ export function CoordinatorsClient() {
               </div>
               <div className="pb-4 border-b border-amber-200/70">
                 <span className="text-xs font-bold text-amber-800 font-mono uppercase tracking-wider">
-                  PropGrowth Territory Coordinator
+                  PropGrower Territory Coordinator
                 </span>
                 <h3 className="text-xl font-bold text-stone-900 mt-1">Direct Deal Partnership</h3>
               </div>

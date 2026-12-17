@@ -1,36 +1,34 @@
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import TemplatesClient from "./TemplatesClient";
+import { getPublishedTemplates } from "@/lib/templatesData";
 
 export const metadata: Metadata = {
-  title: "Sub-Second Next.js Website Templates & Full-Stack Systems | PropGrowth Lab",
+  title: "Website Templates & Full-Stack Next.js Systems | PropGrower",
   description:
-    "Replace slow WordPress sites with sub-second Next.js platforms. High-converting templates for boutique hotels, luxury villas, real estate, clinics, and local services. Buy clean code from $19–$69 or order 48-hour turnkey deployment for $99–$199.",
+    "Explore 105+ production-ready Next.js website templates with Scrolling Screenshot Preview, instant live demos, source code access, and 48-hour turnkey launch.",
   keywords: [
-    "Sub-second Next.js website",
-    "Next.js direct booking engine",
-    "Replace WordPress Next.js",
-    "real estate brokerage portal Next.js",
-    "dental clinic website template",
-    "tradie services website template",
+    "Next.js website templates",
+    "React Tailwind CSS templates",
+    "production ready website code",
+    "PropGrower templates",
     "turnkey website launch 48 hours",
-    "Next.js Tailwind CSS source code",
-    "MEST showcase templates",
   ],
   alternates: {
-    canonical: "https://propgrowthlab.com/templates",
+    canonical: "https://propgrower.com/templates",
   },
   openGraph: {
-    title: "Sub-Second Next.js Website Templates & Systems | PropGrowth Lab",
+    title: "Website Templates & Full-Stack Next.js Systems | PropGrower",
     description:
-      "Replace slow WordPress sites with sub-second Next.js platforms. 99+ PageSpeed and 48-hour turnkey launch.",
-    url: "https://propgrowthlab.com/templates",
-    siteName: "PropGrowth Lab",
+      "Explore 105+ production-ready Next.js website templates with instant live demos and 48-hour turnkey launch.",
+    url: "https://propgrower.com/templates",
+    siteName: "PropGrower",
     images: [
       {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "PropGrowth Lab",
+        alt: "PropGrower Website Templates",
       },
     ],
     locale: "en_US",
@@ -38,6 +36,26 @@ export const metadata: Metadata = {
   },
 };
 
+async function TemplatesCatalogLoader() {
+  const templates = await getPublishedTemplates();
+  return <TemplatesClient templates={templates} />;
+}
+
 export default function TemplatesPage() {
-  return <TemplatesClient />;
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-50 pt-14 flex items-center justify-center">
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+            <span className="text-xs font-semibold text-gray-500">
+              Loading templates catalog...
+            </span>
+          </div>
+        </div>
+      }
+    >
+      <TemplatesCatalogLoader />
+    </Suspense>
+  );
 }

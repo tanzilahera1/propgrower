@@ -95,8 +95,8 @@ export function TerritoryLeadClient({ territory }: Props) {
   ];
 
   const getWhatsAppSubscribeUrl = (planName: string, price: number) => {
-    const text = `Hi PropGrowth Lab team, I want to lock in the ${planName} (${territory.currency}${price}/mo) for ${territory.name}. Please confirm current slot availability and onboarding steps.`;
-    return `https://wa.me/8801330807372?text=${encodeURIComponent(text)}`;
+    const text = `Hi PropGrower team, I want to lock in the ${planName} (${territory.currency}${price}/mo) for ${territory.name}. Please confirm current slot availability and onboarding steps.`;
+    return `https://wa.me/97431468133?text=${encodeURIComponent(text)}`;
   };
 
   return (

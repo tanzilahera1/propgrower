@@ -19,12 +19,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!study) {
     return {
-      title: "Case Study Not Found | PropGrowth Lab Agency",
+      title: "Case Study Not Found | PropGrower Agency",
     };
   }
 
   return {
-    title: `${study.title} Case Study | PropGrowth Lab Agency`,
+    title: `${study.title} Case Study | PropGrower Agency`,
     description: study.subtitle,
     openGraph: {
       title: `${study.title} · Direct Booking Case Study`,

@@ -24,7 +24,7 @@ export interface ILead extends Document {
   territoryCode?: string;
   locationDetails?: ILeadLocation;
   propertyType: string;
-  leadCategory?: "luxury_stay" | "room_rental";
+  leadCategory?: "luxury_stay" | "room_rental" | "partner_application" | "direct_owner";
   budget: string;
   moveInTimeframe: string;
   needsMovingService?: boolean;
@@ -57,7 +57,7 @@ const LeadSchema = new Schema<ILead>(
     propertyType: { type: String, required: true, default: "Room Rental" },
     leadCategory: {
       type: String,
-      enum: ["luxury_stay", "room_rental"],
+      enum: ["luxury_stay", "room_rental", "partner_application", "direct_owner"],
       default: "room_rental",
     },
     budget: { type: String, required: true },

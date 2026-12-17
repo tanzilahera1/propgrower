@@ -1,9 +1,9 @@
 export const COMPANY_CONTACT = {
-  name: "PropGrowth Lab",
-  whatsappNumber: "+8801330807372",
-  whatsappDigits: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801330807372",
-  whatsappDisplay: "+880 1330-807372",
-  email: "support@propgrowthlab.com",
+  name: "PropGrower",
+  whatsappNumber: "+97431468133",
+  whatsappDigits: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "97431468133",
+  whatsappDisplay: "+974 3146 8133",
+  email: "contact@propgrower.com",
 };
 
 export function getCompanyWhatsAppUrl(message?: string): string {

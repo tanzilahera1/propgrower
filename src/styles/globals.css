@@ -147,3 +147,87 @@
   background-size: 200% 100%;
   animation: img-shimmer 1.8s ease-in-out infinite;
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* =========================================================
+   SCROLLING SCREENSHOT PREVIEW (Template Cards & Detail Page)
+   ========================================================= */
+.scroll-container,
+.product-scroll-container {
+  container-type: size;
+}
+
+@media (any-hover: hover) {
+  .scroll-container:hover .scrolling-image {
+    animation: cardScrollDown 30s linear forwards;
+  }
+  .scroll-container:active .scrolling-image,
+  .product-scroll-container:active .product-scrolling-image {
+    animation-play-state: paused;
+  }
+  .product-scroll-container:hover .product-scrolling-image {
+    animation: productScrollDown 30s linear forwards;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .scroll-container.in-viewport .scrolling-image {
+    animation: cardAutoScroll 30s ease-in-out infinite alternate;
+  }
+  .product-scroll-container.in-viewport .product-scrolling-image {
+    animation: productAutoScroll 30s linear infinite alternate;
+    transition: none !important;
+  }
+  .scroll-container:active .scrolling-image,
+  .product-scroll-container:active .product-scrolling-image {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes cardScrollDown {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(min(0px, calc(-100% + 100cqh)));
+  }
+}
+
+@keyframes cardAutoScroll {
+  0%,
+  10% {
+    transform: translateY(0);
+  }
+  85%,
+  100% {
+    transform: translateY(min(0px, calc(-100% + 100cqh)));
+  }
+}
+
+@keyframes productScrollDown {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(min(0px, calc(-100% + 100cqh)));
+  }
+}
+
+@keyframes productAutoScroll {
+  0%,
+  10% {
+    transform: translateY(0);
+  }
+  85%,
+  100% {
+    transform: translateY(min(0px, calc(-100% + 100cqh)));
+  }
+}

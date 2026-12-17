@@ -5,21 +5,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TerritoryData, TERRITORIES_DATA } from "@/data/territories";
 import { StandalonePillTabBar } from "@/components/common/StandalonePillTabBar";
+import { CoordinatorStatusBanner } from "@/components/coordinators/CoordinatorStatusBanner";
+import { useCoordinatorStatus } from "@/hooks/useCoordinatorStatus";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import {
-  Users,
-  CheckCircle2,
-  DollarSign,
-  ShieldCheck,
-  Building,
-  Award,
   ChevronLeft,
   Smartphone,
-  Percent,
+  Building,
+  CheckCircle2,
+  PlusCircle,
+  LayoutDashboard,
+  Clock3,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -35,13 +35,20 @@ interface Props {
 }
 
 const EXPERIENCE_OPTIONS = [
-  { value: "1-2 years", label: "1 - 2 years licensed experience" },
-  { value: "3-5 years", label: "3 - 5 years active broker" },
-  { value: "5+ years", label: "5+ years (Senior Broker / Team Lead)" },
+  { value: "1-2 years", label: "1 - 2 years real estate experience" },
+  { value: "3-5 years", label: "3 - 5 years active coordinator / agent" },
+  { value: "5+ years", label: "5+ years (Senior Coordinator / Team Lead)" },
 ];
 
 export function TerritoryCoordinatorClient({ territory }: Props) {
   const router = useRouter();
+  const { data: coordStatus } = useCoordinatorStatus();
+  const isAlreadyCoordinator = Boolean(coordStatus?.isCoordinator);
+  const isPendingApplication =
+    !isAlreadyCoordinator &&
+    Boolean(coordStatus?.authenticated) &&
+    coordStatus?.partnerInfo?.status === "pending_review";
+
   const baseCommission = parseInt(territory.avgSaleCommission.replace(/[^0-9]/g, ""), 10) || 20000;
   const [dealCommission, setDealCommission] = useState<number>(baseCommission);
   const [dealsPerQuarter, setDealsPerQuarter] = useState<number>(3);
@@ -51,6 +58,11 @@ export function TerritoryCoordinatorClient({ territory }: Props) {
     label: t.shortName,
   }));
 
+  const currencyPrefix = territory.currency || "$";
+  const isRentalTier = baseCommission < 5000;
+  const sliderMin = isRentalTier ? 500 : 5000;
+  const sliderMax = isRentalTier ? 10000 : 100000;
+  const sliderStep = isRentalTier ? 250 : 2500;
   const brokerShare = Math.round(dealCommission * 0.7);
   const totalQuarterlyEarnings = brokerShare * dealsPerQuarter;
   const totalAnnualEarnings = totalQuarterlyEarnings * 4;
@@ -83,7 +95,7 @@ export function TerritoryCoordinatorClient({ territory }: Props) {
           propertyType: "Exclusive Territory Allocation",
           leadCategory: "partner_application",
           budget: "70/30 Commission Split",
-          notes: `Experience: ${experience}. Brokerage: ${brokerageName || "Independent"}. Role: Exclusive Territory Coordinator. Email: ${email}`,
+          notes: `Experience: ${experience}. Agency / Team: ${brokerageName || "Independent"}. Role: Exclusive Territory Coordinator. Email: ${email}`,
           source: "Territory Application Portal",
         }),
       });
@@ -91,22 +103,27 @@ export function TerritoryCoordinatorClient({ territory }: Props) {
       // Continue to WhatsApp even if network fails
     }
 
-    const waMsg = `Hi PropGrowth Lab team, I want to lock in the exclusive Territory Coordinator allocation for ${territory.name}.
+    const waMsg = `Hi PropGrower team, I want to lock in the exclusive Territory Coordinator allocation for ${territory.name}.
 Name: ${fullName}
-Brokerage: ${brokerageName || "Independent Broker"}
+Agency / Team: ${brokerageName || "Independent Coordinator"}
 Experience: ${experience}
 WhatsApp: ${whatsapp}
 Email: ${email}`;
 
-    window.open(`https://wa.me/8801330807372?text=${encodeURIComponent(waMsg)}`, "_blank");
+    window.open(`https://wa.me/97431468133?text=${encodeURIComponent(waMsg)}`, "_blank");
     toast.success("Allocation application initiated! Opening WhatsApp direct concierge.");
     setIsSubmitting(false);
   };
 
   return (
     <div className="w-full flex flex-col bg-[#fbfbfa] overflow-hidden">
+      {/* Top Active Coordinator Status Banner */}
+      <div className="pt-16">
+        <CoordinatorStatusBanner territoryName={territory.name} />
+      </div>
+
       {/* Top Breadcrumb & Responsive Rule 10 Pill TabBar - Seamless Canvas, Zero Border Clutter */}
-      <section className="w-full pt-18 sm:pt-20 pb-1 px-4 sm:px-6 lg:px-8">
+      <section className="w-full pt-4 sm:pt-6 pb-1 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-2 text-xs sm:text-sm text-stone-500 shrink-0">
             <Link
@@ -174,7 +191,7 @@ Email: ${email}`;
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-stone-500">Your Share (70%):</span>
                   <span className="font-bold text-amber-700">
-                    ${Math.round((parseInt(territory.avgSaleCommission.replace(/[^0-9]/g, ""), 10) || 20000) * 0.7).toLocaleString()}
+                    {currencyPrefix}{Math.round(baseCommission * 0.7).toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
@@ -183,7 +200,7 @@ Email: ${email}`;
                 </div>
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-stone-500">Upfront Desk Fees:</span>
-                  <span className="font-bold text-emerald-600">$0 (Zero)</span>
+                  <span className="font-bold text-emerald-600">{currencyPrefix}0 (Zero)</span>
                 </div>
               </div>
             </div>
@@ -213,14 +230,14 @@ Email: ${email}`;
                   Gross Commission per Closed Deal
                 </label>
                 <span className="text-base font-extrabold text-stone-950 font-mono">
-                  ${dealCommission.toLocaleString()}
+                  {currencyPrefix}{dealCommission.toLocaleString()}
                 </span>
               </div>
               <Slider
                 value={[dealCommission]}
-                min={5000}
-                max={100000}
-                step={2500}
+                min={sliderMin}
+                max={sliderMax}
+                step={sliderStep}
                 onValueChange={(val) => {
                   const nextVal = Array.isArray(val) ? val[0] : typeof val === "number" ? val : baseCommission;
                   setDealCommission(nextVal);
@@ -228,9 +245,9 @@ Email: ${email}`;
                 className="py-2"
               />
               <div className="flex justify-between text-[11px] text-stone-400 font-mono">
-                <span>$5,000</span>
-                <span>$50,000</span>
-                <span>$100,000</span>
+                <span>{currencyPrefix}{sliderMin.toLocaleString()}</span>
+                <span>{currencyPrefix}{Math.round((sliderMin + sliderMax) / 2).toLocaleString()}</span>
+                <span>{currencyPrefix}{sliderMax.toLocaleString()}</span>
               </div>
             </div>
 
@@ -267,7 +284,7 @@ Email: ${email}`;
                   Quarterly Net Take-Home (70%)
                 </span>
                 <p className="text-2xl sm:text-3xl font-black text-stone-950 font-mono">
-                  ${totalQuarterlyEarnings.toLocaleString()}
+                  {currencyPrefix}{totalQuarterlyEarnings.toLocaleString()}
                 </p>
                 <span className="text-[10px] text-stone-400">Paid out via instant escrow</span>
               </div>
@@ -277,7 +294,7 @@ Email: ${email}`;
                   Projected Annual Net Earnings
                 </span>
                 <p className="text-2xl sm:text-3xl font-black text-amber-700 font-mono">
-                  ${totalAnnualEarnings.toLocaleString()}
+                  {currencyPrefix}{totalAnnualEarnings.toLocaleString()}
                 </p>
                 <span className="text-[10px] text-amber-700">Zero desk fees or franchise cuts</span>
               </div>
@@ -291,16 +308,53 @@ Email: ${email}`;
         <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-xs space-y-6">
           <div className="text-center space-y-2">
             <Badge className="bg-amber-500/10 text-amber-800 border-amber-500/30 font-mono text-[11px] uppercase tracking-wider rounded-[4px]">
-              Apply for {territory.shortName}
+              {isAlreadyCoordinator
+                ? "Verified Coordinator Account"
+                : isPendingApplication
+                ? "Application Pending Review"
+                : `Apply for ${territory.shortName}`}
             </Badge>
             <h3 className="text-xl sm:text-2xl font-extrabold text-stone-950 tracking-tight">
-              Lock in {territory.name} Exclusivity
+              {isAlreadyCoordinator
+                ? `You Are Already an Active Coordinator (${coordStatus?.partnerInfo?.territory || territory.shortName})`
+                : isPendingApplication
+                ? "Your Coordinator Application Is Pending Review"
+                : `Lock in ${territory.name} Exclusivity`}
             </h3>
             <p className="text-xs sm:text-sm text-stone-600">
-              Only 2 licensed coordinators are accepted for {territory.name}. Submit your details below to connect with our territory director via WhatsApp concierge.
+              {isAlreadyCoordinator
+                ? `Your account already carries active Coordinator permissions (${coordStatus?.partnerInfo?.agreedSplit || "70/30"} split). Submit room listings directly instead of re-applying.`
+                : isPendingApplication
+                ? "You already have a pending Coordinator application in queue. Duplicate submissions are disabled."
+                : `Only 2 licensed coordinators are accepted for ${territory.name}. Submit your details below to connect with our territory director via WhatsApp concierge.`}
             </p>
           </div>
 
+          {isAlreadyCoordinator ? (
+            <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-5 text-center space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">
+                <CheckCircle2 className="w-4 h-4" />
+                Already Onboarded • {coordStatus?.partnerInfo?.agreedSplit || "70/30"} Split
+              </div>
+              <div className="flex flex-col sm:flex-row justify-center gap-3">
+                <Link href="/dashboard?tab=coordinator#submit-listing" className="w-full sm:w-auto">
+                  <Button className="w-full bg-stone-950 hover:bg-stone-800 text-white font-bold text-xs h-10 px-5 rounded-xl cursor-pointer">
+                    <PlusCircle className="w-4 h-4 mr-1.5 text-amber-400" />
+                    Submit Room Listing
+                  </Button>
+                </Link>
+                <Link href="/dashboard?tab=coordinator" className="w-full sm:w-auto">
+                  <Button
+                    variant="outline"
+                    className="w-full border-emerald-300 bg-white text-emerald-900 hover:bg-emerald-100/60 font-semibold text-xs h-10 px-5 rounded-xl cursor-pointer"
+                  >
+                    <LayoutDashboard className="w-4 h-4 mr-1.5" />
+                    Open Coordinator Workspace
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -316,7 +370,7 @@ Email: ${email}`;
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">Current Brokerage / Firm</label>
+                <label className="block text-xs font-semibold text-stone-700 mb-1">Agency / Team Name</label>
                 <Input
                   type="text"
                   placeholder="e.g. Independent or Luxury Realty"
@@ -356,16 +410,25 @@ Email: ${email}`;
             <div className="pt-2">
               <Button
                 type="submit"
-                disabled={isSubmitting}
-                className="w-full min-h-[46px] h-auto py-3 px-4 rounded-xl font-bold bg-stone-950 hover:bg-stone-800 text-white shadow-md text-xs sm:text-sm cursor-pointer whitespace-normal flex items-center justify-center gap-2 text-center leading-tight"
+                disabled={isSubmitting || isPendingApplication}
+                className="w-full min-h-[46px] h-auto py-3 px-4 rounded-xl font-bold bg-stone-950 hover:bg-stone-800 disabled:opacity-60 disabled:cursor-not-allowed text-white shadow-md text-xs sm:text-sm cursor-pointer whitespace-normal flex items-center justify-center gap-2 text-center leading-tight"
               >
-                <Smartphone className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="sm:hidden">
-                  Submit {territory.id === "europe" ? "EU" : territory.country} Application via WhatsApp
-                </span>
-                <span className="hidden sm:inline">
-                  Submit {territory.shortName} Application via WhatsApp
-                </span>
+                {isPendingApplication ? (
+                  <>
+                    <Clock3 className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>Application Already Submitted (Pending Review)</span>
+                  </>
+                ) : (
+                  <>
+                    <Smartphone className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span className="sm:hidden">
+                      Submit {territory.id === "europe" ? "EU" : territory.country} Application via WhatsApp
+                    </span>
+                    <span className="hidden sm:inline">
+                      Submit {territory.shortName} Application via WhatsApp
+                    </span>
+                  </>
+                )}
               </Button>
             </div>
 
@@ -373,6 +436,7 @@ Email: ${email}`;
               Guaranteed confidentiality. We never solicit or share your applicant profile.
             </p>
           </form>
+          )}
         </div>
       </section>
     </div>

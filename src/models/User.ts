@@ -13,6 +13,10 @@ export interface IUserDocument extends Document {
   territories: string[];
   isSubscribed: boolean;
   subscriptionExpiry?: Date;
+  hasAllTemplatesAccessPass?: boolean;
+  templateAccessGrantedAt?: Date;
+  agreedSplit?: string;
+  adminNotes?: string;
   status: "Active" | "Suspended" | "Pending";
   lastLogin?: Date;
   resetToken?: string;
@@ -58,9 +62,13 @@ const UserSchema = new Schema<IUserDocument>(
       ],
       default: AccountType.FREE,
     },
-    territories: { type: [String], default: ["Global"] },
+    territories: { type: [String], default: ["Doha"] },
     isSubscribed: { type: Boolean, default: false },
     subscriptionExpiry: { type: Date },
+    hasAllTemplatesAccessPass: { type: Boolean, default: false },
+    templateAccessGrantedAt: { type: Date },
+    agreedSplit: { type: String, default: "70/30" },
+    adminNotes: { type: String, trim: true },
     status: {
       type: String,
       enum: ["Active", "Suspended", "Pending"],
@@ -77,4 +85,3 @@ export const UserModel: Model<IUserDocument> =
   mongoose.models.User || mongoose.model<IUserDocument>("User", UserSchema);
 
 export default UserModel;
-

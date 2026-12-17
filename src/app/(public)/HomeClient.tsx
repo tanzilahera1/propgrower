@@ -265,7 +265,7 @@ export function HomeClient() {
             </h2>
             <p className="text-sm sm:text-base text-stone-600">
               A luxury villa generating $15,000 monthly loses over $3,750 every 30 days to Airbnb
-              and Booking.com. Here is what happens when you switch to PropGrowth Lab.
+              and Booking.com. Here is what happens when you switch to PropGrower.
             </p>
           </div>
 
@@ -298,11 +298,11 @@ export function HomeClient() {
               </div>
             </div>
 
-            {/* Card B: The PropGrowth Lab Way (property-brokerage styling) */}
+            {/* Card B: The PropGrower Way (property-brokerage styling) */}
             <div className="bg-gradient-to-b from-amber-50/70 via-white to-amber-50/40 backdrop-blur-xl p-6 sm:p-8 rounded-3xl border-2 border-amber-500 shadow-xl shadow-amber-500/10 flex flex-col justify-between space-y-6 relative overflow-hidden group">
               <div className="space-y-3">
                 <span className="inline-flex items-center text-xs font-bold uppercase tracking-widest text-amber-900 bg-amber-500/15 px-3 py-1 rounded-full border border-amber-500/40 w-fit">
-                  The PropGrowth Lab Way
+                  The PropGrower Way
                 </span>
                 <h3 className="text-xl font-bold text-stone-950">Direct Booking Engine</h3>
                 <ul className="space-y-2.5 text-xs sm:text-sm text-stone-800 pt-2">

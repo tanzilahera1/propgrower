@@ -120,7 +120,7 @@ export function UserNavDropdown({
               <div className="px-3 py-2.5 rounded-xl bg-slate-50/80 border border-slate-100 mb-1 space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-slate-900 text-sm truncate" title={user?.name || ""}>
-                    {user?.name || "PropGrowth User"}
+                    {user?.name || "PropGrower User"}
                   </span>
                   <span className="text-[10px] font-semibold tracking-wide uppercase px-1.5 py-0.5 rounded-md bg-amber-100/80 text-amber-800 border border-amber-200/60 shrink-0">
                     {displayRole}
@@ -154,7 +154,7 @@ export function UserNavDropdown({
                 </Link>
 
                 <Link
-                  href="/dashboard?tab=settings"
+                  href="/dashboard/settings"
                   onClick={() => setIsOpen(false)}
                   className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
                 >
@@ -199,7 +199,7 @@ export function UserNavDropdown({
               {/* Unauthenticated Guest Header */}
               <div className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-100 mb-1">
                 <span className="font-semibold text-slate-800 text-xs block">
-                  PropGrowth Portal
+                  PropGrower Portal
                 </span>
                 <span className="text-[11px] text-slate-500 block mt-0.5">
                   Sign in to manage engines & leads

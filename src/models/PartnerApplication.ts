@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
 export interface IPartnerApplication extends Document {
+  userId?: string;
   fullName: string;
   whatsapp: string;
   email: string;
@@ -18,6 +19,7 @@ export interface IPartnerApplication extends Document {
 
 const PartnerApplicationSchema = new Schema<IPartnerApplication>(
   {
+    userId: { type: String, index: true },
     fullName: { type: String, required: true, trim: true },
     whatsapp: { type: String, required: true, trim: true },
     email: { type: String, required: true, trim: true },

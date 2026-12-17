@@ -3,21 +3,21 @@ import { Metadata } from "next";
 import { RentHubClient } from "../rent/RentHubClient";
 
 export const metadata: Metadata = {
-  title: "Find Verified Rooms & Co-Living | Doha, Madeira, Dubai | PropGrowth Lab",
+  title: "Find Verified Rooms & Co-Living | Doha, Madeira, Dubai | PropGrower",
   description:
     "Search verified rooms, bedspaces, partitions, and digital nomad co-living stays across Doha (Qatar), Madeira (Portugal), and Dubai (UAE) with anti-cheat tickets and luggage moving assistance.",
   openGraph: {
-    title: "Find Verified Rooms & Co-Living | PropGrowth Lab",
+    title: "Find Verified Rooms & Co-Living | PropGrower",
     description:
       "Search verified rooms, bedspaces, partitions, and co-living stays across Doha, Madeira & Dubai with anti-cheat tickets.",
-    url: "https://propgrowthlab.com/find-room",
-    siteName: "PropGrowth Lab",
+    url: "https://propgrower.com/find-room",
+    siteName: "PropGrower",
     images: [
       {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "PropGrowth Lab",
+        alt: "PropGrower",
       },
     ],
     locale: "en_US",

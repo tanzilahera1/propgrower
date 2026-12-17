@@ -16,7 +16,7 @@ const AuditLogSchema = new Schema<IAuditLog>(
     detail: { type: String, required: true, trim: true },
     tag: { type: String, required: true, default: "SYSTEM" },
     color: { type: String, default: "blue" },
-    actorEmail: { type: String, default: "system@propgrowthlab.com" },
+    actorEmail: { type: String, default: "system@propgrower.com" },
   },
   { timestamps: true }
 );

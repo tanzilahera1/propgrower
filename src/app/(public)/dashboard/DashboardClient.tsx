@@ -9,6 +9,9 @@ import {
   StandalonePillTabBar,
   TabCategory,
 } from "@/components/common/StandalonePillTabBar";
+import UserTemplatesSection from "@/components/dashboard/UserTemplatesSection";
+import { CoordinatorPortalSection } from "@/components/dashboard/CoordinatorPortalSection";
+import { AccountSettingsSection } from "@/components/dashboard/AccountSettingsSection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatUserRole } from "@/types/enums";
@@ -68,6 +71,37 @@ import {
   KeyRound,
   FileSpreadsheet,
 } from "lucide-react";
+
+interface UserServicesState {
+  authenticated: boolean;
+  isStaff: boolean;
+  services: {
+    leads: boolean;
+    stays: boolean;
+    coordinator: boolean;
+    templates: boolean;
+    rooms: boolean;
+  };
+  counts: {
+    templateOrders: number;
+    verifiedTemplates: number;
+    hasAllTemplatesPass?: boolean;
+    agencyProperties: number;
+    coordinatorRooms: number;
+    ownerRooms: number;
+  };
+  userMeta: {
+    fullname?: string;
+    email?: string;
+    role?: string;
+    territories?: string[];
+    partnerTerritory?: string;
+    agreedSplit?: string;
+    subscriptionPlan?: string | null;
+    subscriptionStatus?: string | null;
+    monthlyQuota?: number;
+  } | null;
+}
 
 // ================= DUMMY USER & CLIENT DATA =================
 interface LeadRecord {
@@ -183,20 +217,20 @@ const PERSONAS: Record<PersonaType, PersonaConfig> = {
     clientName: "Harrison Gray & Partners",
     organization: "Global Real Estate Capital Inc.",
     territoryOrAsset: "Miami, London & Swiss Alps",
-    allowedTabs: ["leads", "stays", "escrow", "templates", "routing", "settings"],
+    allowedTabs: ["leads", "stays", "coordinator", "escrow", "templates", "settings"],
     defaultTab: "leads",
     tagline: "Unified command center managing 4 active verticals across 6 markets.",
   },
   leads: {
     id: "leads",
-    label: "💼 Broker Lead Client",
-    roleBadge: "Gold Power Broker",
+    label: "💼 Lead Quota Client",
+    roleBadge: "Gold Lead Partner",
     clientName: "Marcus Vance",
     organization: "Premier Florida Realty (FL-BK349102)",
     territoryOrAsset: "Miami Tier-1 Hub (USA)",
-    allowedTabs: ["leads", "routing", "settings"],
+    allowedTabs: ["leads", "settings"],
     defaultTab: "leads",
-    tagline: "Active daily lead quota subscriber with sub-90s WhatsApp routing.",
+    tagline: "Active daily lead quota subscriber with real-time WhatsApp dispatch.",
   },
   templates: {
     id: "templates",
@@ -205,7 +239,7 @@ const PERSONAS: Record<PersonaType, PersonaConfig> = {
     clientName: "Elena Rostova",
     organization: "Nordic PropTech Studio",
     territoryOrAsset: "Next.js 16 / Turbopack",
-    allowedTabs: ["templates", "routing", "settings"],
+    allowedTabs: ["templates", "settings"],
     defaultTab: "templates",
     tagline: "Production-ready source code repository, license keys, and 48h turnkey status.",
   },
@@ -216,7 +250,7 @@ const PERSONAS: Record<PersonaType, PersonaConfig> = {
     clientName: "Christian Sommer",
     organization: "Chalet Horizon & Serena Villas",
     territoryOrAsset: "Zermatt, Swiss Alps & Bali",
-    allowedTabs: ["stays", "routing", "settings"],
+    allowedTabs: ["stays", "settings"],
     defaultTab: "stays",
     tagline: "Direct booking engine client eliminating OTA commission bleed.",
   },
@@ -226,19 +260,19 @@ const PERSONAS: Record<PersonaType, PersonaConfig> = {
     roleBadge: "70/30 Coordinator Network",
     clientName: "David Sterling",
     organization: "Sterling Prime Real Estate (Lic. 98124)",
-    territoryOrAsset: "London & Prime Commuter Ring (UK)",
-    allowedTabs: ["escrow", "leads", "routing", "settings"],
-    defaultTab: "escrow",
-    tagline: "Verified territory coordinator in the 70/30 commission split escrow network.",
+    territoryOrAsset: "Doha (Qatar) & Prime Commuter Hubs",
+    allowedTabs: ["coordinator", "escrow", "leads", "settings"],
+    defaultTab: "coordinator",
+    tagline: "Verified territory coordinator in the 70/30 commission split field scouting network.",
   },
 };
 
 const ALL_DASHBOARD_TABS: TabCategory[] = [
-  { id: "leads", label: "Broker Lead Quota", badge: "84/120" },
+  { id: "leads", label: "Lead Quota", badge: "84/120" },
   { id: "stays", label: "Direct Stay Engine", badge: "3 Villas" },
+  { id: "coordinator", label: "Coordinator Rooms", badge: "Doha 70/30" },
   { id: "escrow", label: "Coordinator Escrow", badge: "$48k In Pipeline" },
   { id: "templates", label: "Codebase & Licenses", badge: "2 Active" },
-  { id: "routing", label: "WhatsApp Routing", badge: "Active" },
   { id: "settings", label: "Account & Security", badge: "Settings" },
 ];
 
@@ -278,9 +312,9 @@ const INITIAL_PURCHASED_TEMPLATES: PurchasedTemplate[] = [
     title: "Tradie & Contractor Local Lead Engine",
     tier: "Source Code ($19)",
     licenseKey: "PG-TRD-99482-LIVE",
-    repo: "prop-growth-lab/tradie-contractor-engine",
+    repo: "prop-grower/tradie-contractor-engine",
     version: "v2.4.0 (Next.js 16)",
-    zipFileName: "prop-growth-tradie-v2.4.zip",
+    zipFileName: "prop-grower-tradie-v2.4.zip",
     purchasedDate: "Oct 24, 2026",
     status: "Active",
     framework: "Next.js 16 + Tailwind v4 + TypeScript",
@@ -295,9 +329,9 @@ RESEND_API_KEY="re_live_..."`,
     title: "Luxury Stay & Villa Direct-Booking Engine",
     tier: "Turnkey 48h ($199)",
     licenseKey: "PG-STY-88201-LIVE",
-    repo: "prop-growth-lab/luxury-villa-stay-engine",
+    repo: "prop-grower/luxury-villa-stay-engine",
     version: "v3.1.2 (Next.js 16)",
-    zipFileName: "prop-growth-stay-v3.1.zip",
+    zipFileName: "prop-grower-stay-v3.1.zip",
     purchasedDate: "Oct 26, 2026",
     domain: "funchalretreat.com",
     status: "Delivered (28h)",
@@ -318,25 +352,39 @@ export function DashboardClient() {
   const displayRole = formatUserRole(session?.user?.role);
 
   const tabParam = searchParams.get("tab");
-  const validTabs = ["leads", "stays", "escrow", "templates", "routing", "settings"];
+  const validTabs = ["leads", "stays", "rooms", "coordinator", "escrow", "templates", "settings"];
 
   const [activePersona, setActivePersona] = useState<PersonaType>("all");
-  const [activeTab, setActiveTab] = useState(() => {
+  const [manualTab, setManualTab] = useState(() => {
     if (tabParam && validTabs.includes(tabParam)) {
       return tabParam;
     }
-    return "leads";
+    return "settings";
   });
+  const [userServices, setUserServices] = useState<UserServicesState | null>(null);
+  const [servicesLoading, setServicesLoading] = useState(true);
 
-  // Sync activeTab when query param changes
   useEffect(() => {
-    if (tabParam && validTabs.includes(tabParam) && tabParam !== activeTab) {
-      setActiveTab(tabParam);
-    }
-  }, [tabParam, activeTab]);
+    const controller = new AbortController();
+    fetch("/api/user/services", { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: UserServicesState | null) => {
+        if (data) setUserServices(data);
+      })
+      .catch(() => {})
+      .finally(() => setServicesLoading(false));
+    return () => controller.abort();
+  }, [session?.user?.email]);
+
+  const requestedTab =
+    tabParam && validTabs.includes(tabParam) ? tabParam : manualTab;
 
   const handleTabChange = (newTab: string) => {
-    setActiveTab(newTab);
+    if (newTab === "settings") {
+      router.push("/dashboard/settings");
+      return;
+    }
+    setManualTab(newTab);
     const params = new URLSearchParams(searchParams.toString());
     params.set("tab", newTab);
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
@@ -367,20 +415,11 @@ export function DashboardClient() {
   const [githubInviteUsername, setGithubInviteUsername] = useState("");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  // Live profile & Security states
-  const [profileName, setProfileName] = useState(session?.user?.name || "");
-  const [profilePhone, setProfilePhone] = useState("");
-  const [profileTerritory, setProfileTerritory] = useState("Miami Tier-1 Hub");
-  const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
-
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+  // Password setup state (only prompt top banner CTA if password is not configured)
   const [hasAccountPassword, setHasAccountPassword] = useState<boolean>(
     Boolean(session?.user?.hasPassword)
   );
+  const [profileStatusLoaded, setProfileStatusLoaded] = useState(false);
 
   // Escrow Payout Modal states
   const [payoutModalOpen, setPayoutModalOpen] = useState(false);
@@ -389,98 +428,30 @@ export function DashboardClient() {
   const [payoutBankDetails, setPayoutBankDetails] = useState("");
   const [isSubmittingPayout, setIsSubmittingPayout] = useState(false);
 
-  // WhatsApp routing form states
-  const [whatsappNumber, setWhatsappNumber] = useState("+1 (305) 555-0192");
-  const [instantAlerts, setInstantAlerts] = useState(true);
-  const [minBudget, setMinBudget] = useState("$5,000 / mo or $1,000,000 Purchase");
-  const [settingsSaved, setSettingsSaved] = useState(false);
-
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 4000);
   };
 
-  // Fetch live profile details on mount
+  // Fetch whether account password is already configured
   useEffect(() => {
-    if (session?.user) {
-      if (session.user.name) setProfileName(session.user.name);
-      setHasAccountPassword(Boolean(session.user.hasPassword));
-      fetch("/api/user/profile")
-        .then((res) => res.json())
-        .then((data) => {
-          if (data?.success && data?.user) {
-            if (data.user.fullname) setProfileName(data.user.fullname);
-            if (data.user.mobile) setProfilePhone(data.user.mobile);
-            if (data.user.territories?.length > 0) setProfileTerritory(data.user.territories[0]);
-            if (typeof data.user.hasPassword === "boolean") setHasAccountPassword(data.user.hasPassword);
+    if (!session?.user) return;
+    const controller = new AbortController();
+    fetch("/api/user/profile", { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && data?.user) {
+          if (typeof data.user.hasPassword === "boolean") {
+            setHasAccountPassword(data.user.hasPassword);
+          } else {
+            setHasAccountPassword(Boolean(session.user?.hasPassword));
           }
-        })
-        .catch(() => {});
-    }
+        }
+      })
+      .catch(() => {})
+      .finally(() => setProfileStatusLoaded(true));
+    return () => controller.abort();
   }, [session]);
-
-  const handleUpdateProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!profileName.trim()) {
-      showToast("Full name cannot be empty.");
-      return;
-    }
-    setIsUpdatingProfile(true);
-    try {
-      const res = await fetch("/api/user/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fullname: profileName,
-          mobile: profilePhone,
-          territories: [profileTerritory],
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Failed to update profile.");
-      showToast("Profile details updated successfully.");
-    } catch (err: unknown) {
-      const error = err as Error;
-      showToast(error.message || "Error updating profile.");
-    } finally {
-      setIsUpdatingProfile(false);
-    }
-  };
-
-  const handleUpdatePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (newPassword !== confirmPassword) {
-      showToast("New passwords do not match.");
-      return;
-    }
-    if (newPassword.length < 8) {
-      showToast("Password must be at least 8 characters.");
-      return;
-    }
-    setIsUpdatingPassword(true);
-    try {
-      const res = await fetch("/api/user/password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          currentPassword,
-          newPassword,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Failed to update password.");
-      showToast(data.message || "Password updated successfully.");
-      setHasAccountPassword(true);
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-    } catch (err: unknown) {
-      const error = err as Error;
-      showToast(error.message || "Error updating password.");
-    } finally {
-      setIsUpdatingPassword(false);
-    }
-  };
 
   const handleRequestPayout = (e: React.FormEvent) => {
     e.preventDefault();
@@ -516,7 +487,7 @@ export function DashboardClient() {
     link.setAttribute("href", encodedUri);
     link.setAttribute(
       "download",
-      `propgrowth_leads_quota_${new Date().toISOString().slice(0, 10)}.csv`
+      `propgrower_leads_quota_${new Date().toISOString().slice(0, 10)}.csv`
     );
     document.body.appendChild(link);
     link.click();
@@ -535,7 +506,7 @@ export function DashboardClient() {
     link.setAttribute("href", encodedUri);
     link.setAttribute(
       "download",
-      `propgrowth_escrow_ledger_${new Date().toISOString().slice(0, 10)}.csv`
+      `propgrower_escrow_ledger_${new Date().toISOString().slice(0, 10)}.csv`
     );
     document.body.appendChild(link);
     link.click();
@@ -560,18 +531,72 @@ export function DashboardClient() {
     setReplacementTargetLead(null);
   };
 
-  const handleSaveSettings = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSettingsSaved(true);
-    showToast("Dispatch routing preferences updated successfully.");
-    setTimeout(() => setSettingsSaved(false), 3000);
-  };
-
-  // Dynamic Persona & Tab handling
+  // Dynamic Persona & Tab handling (strictly scoped by connected services for non-staff users)
+  const isStaff = Boolean(userServices?.isStaff);
   const currentPersona = PERSONAS[activePersona];
-  const visibleTabs = ALL_DASHBOARD_TABS.filter((tab) =>
-    currentPersona.allowedTabs.includes(tab.id)
-  );
+
+  const visibleTabs: TabCategory[] = isStaff
+    ? ALL_DASHBOARD_TABS.filter((tab) =>
+        currentPersona.allowedTabs.includes(tab.id)
+      )
+    : (() => {
+        const tabs: TabCategory[] = [];
+        const svc = userServices?.services;
+        const cnt = userServices?.counts;
+        const meta = userServices?.userMeta;
+
+        if (svc?.coordinator) {
+          tabs.push({
+            id: "coordinator",
+            label: "Coordinator Rooms",
+            badge:
+              cnt && cnt.coordinatorRooms > 0
+                ? `${cnt.coordinatorRooms} Rooms`
+                : meta?.agreedSplit || "70/30",
+          });
+        }
+        if (svc?.templates) {
+          tabs.push({
+            id: "templates",
+            label: "Codebase & Licenses",
+            badge: cnt?.hasAllTemplatesPass
+              ? "All-Access"
+              : `${cnt?.verifiedTemplates || cnt?.templateOrders || 0} Active`,
+          });
+        }
+        if (svc?.leads) {
+          tabs.push({
+            id: "leads",
+            label: "Lead Quota",
+            badge: meta?.subscriptionPlan
+              ? String(meta.subscriptionPlan).toUpperCase()
+              : "Active",
+          });
+        }
+        if (svc?.stays) {
+          tabs.push({
+            id: "stays",
+            label: "Direct Stay Engine",
+            badge: `${cnt?.agencyProperties || 0} Active`,
+          });
+        }
+        if (svc?.rooms) {
+          tabs.push({
+            id: "rooms",
+            label: "My Room Listings",
+            badge: `${cnt?.ownerRooms || 0} Listed`,
+          });
+        }
+        return tabs;
+      })();
+
+  const activeTab = isStaff
+    ? requestedTab
+    : tabParam === "settings"
+    ? "settings"
+    : visibleTabs.some((t) => t.id === requestedTab)
+    ? requestedTab
+    : visibleTabs[0]?.id || "empty";
 
   // Scroll refs and handlers for Persona Switcher bar
   const personaListRef = useRef<HTMLDivElement>(null);
@@ -653,7 +678,7 @@ export function DashboardClient() {
   });
 
   return (
-    <div className="w-full min-h-screen bg-[#fbfbfa] text-stone-900 pb-20 pt-20 sm:pt-24">
+    <div className="w-full min-h-screen bg-[#fbfbfa] text-stone-900 pb-20 pt-17 sm:pt-22">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-20 right-4 sm:right-6 z-50 max-w-md bg-stone-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-stone-800 text-xs sm:text-sm flex items-start gap-2.5 animate-in fade-in slide-in-from-top-4 duration-300">
@@ -664,62 +689,10 @@ export function DashboardClient() {
 
       {/* ================= TOP HERO & USER GREETING ================= */}
       <section className="w-full border-b border-stone-200/80 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          {/* Live Authenticated User Recognition Banner */}
-          {session?.user && (
-            <div className="mb-5 p-3.5 sm:p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full bg-stone-900 text-amber-400 font-bold flex items-center justify-center shrink-0 border border-amber-500/40 relative overflow-hidden">
-                  {session.user.image ? (
-                    <Image
-                      src={session.user.image}
-                      alt={session.user.name || "User"}
-                      fill
-                      sizes="40px"
-                      className="object-cover"
-                      unoptimized
-                    />
-                  ) : (
-                    <span>{session.user.name ? session.user.name.charAt(0).toUpperCase() : "U"}</span>
-                  )}
-                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-stone-900" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-extrabold text-sm text-stone-900 truncate">
-                      {session.user.name || "Authenticated Coordinator"}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-md bg-stone-900 text-amber-400 text-[10px] font-mono font-bold tracking-wider uppercase">
-                      {displayRole}
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold inline-flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-                      Live Account
-                    </span>
-                  </div>
-                  <div className="text-xs text-stone-500 font-mono truncate mt-0.5 flex items-center gap-2">
-                    <span>{session.user.email}</span>
-                    <span>•</span>
-                    <span>Instant background sync active</span>
-                  </div>
-                </div>
-              </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
 
-              <div className="flex items-center gap-2 shrink-0">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleTabChange("settings")}
-                  className="rounded-full text-xs font-bold border-amber-300 bg-white hover:bg-amber-100/70 text-amber-950 h-8.5 px-3.5 cursor-pointer shadow-xs gap-1.5"
-                >
-                  <Settings className="w-3.5 h-3.5 text-amber-700" />
-                  <span>Account & Password</span>
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* Developer Preview & Persona Switcher */}
+          {/* Developer Preview & Persona Switcher (Staff Only) */}
+          {isStaff && (
           <div className="mb-6 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-600/25 text-amber-900 text-[11px] sm:text-xs font-semibold tracking-wide">
@@ -805,71 +778,162 @@ export function DashboardClient() {
               </div>
             </div>
           </div>
+          )}
 
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900">
-                  Client & Coordinator Portal
-                </h1>
-                <span className="px-2.5 py-0.5 rounded-[4px] bg-stone-900 text-amber-400 text-[11px] font-mono font-bold tracking-wider uppercase border border-stone-800">
-                  {currentPersona.roleBadge}
-                </span>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              {session?.user && (
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-stone-900 text-amber-400 font-bold flex items-center justify-center shrink-0 border border-amber-500/40 relative overflow-hidden">
+                  {session.user.image ? (
+                    <Image
+                      src={session.user.image}
+                      alt={session.user.name || "User"}
+                      fill
+                      sizes="44px"
+                      className="object-cover"
+                      unoptimized
+                    />
+                  ) : (
+                    <span>{session.user.name ? session.user.name.charAt(0).toUpperCase() : "U"}</span>
+                  )}
+                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-stone-900" />
+                </div>
+              )}
+
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-stone-900 truncate">
+                    {isStaff
+                      ? currentPersona.clientName
+                      : userServices?.userMeta?.fullname || session?.user?.name || "My Service Workspace"}
+                  </h1>
+                  <span className="px-2 py-0.5 rounded-[4px] bg-stone-900 text-amber-400 text-[10px] font-mono font-bold tracking-wider uppercase">
+                    {isStaff ? currentPersona.roleBadge : displayRole}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs text-stone-500 font-mono truncate flex items-center gap-1.5 flex-wrap">
+                  <span>
+                    {isStaff
+                      ? currentPersona.organization
+                      : userServices?.userMeta?.email || session?.user?.email || "Authenticated Session"}
+                  </span>
+                  <span className="hidden sm:inline">•</span>
+                  <span className="hidden sm:inline text-emerald-700 font-sans font-medium">
+                    {isStaff
+                      ? currentPersona.tagline
+                      : visibleTabs.length > 0
+                      ? `${visibleTabs.length} active module(s)`
+                      : "Account Ready"}
+                  </span>
+                </p>
               </div>
-              <p className="mt-1 text-sm text-stone-600 flex items-center gap-2 flex-wrap">
-                <span className="font-semibold text-stone-800">{currentPersona.clientName}</span>
-                <span>•</span>
-                <span>{currentPersona.organization}</span>
-                <span>•</span>
-                <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Live Session Active
-                </span>
-              </p>
-              <p className="mt-1 text-xs text-stone-500 font-mono">
-                {currentPersona.tagline}
-              </p>
             </div>
 
-            {/* Quick Context Info */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 w-full md:w-auto shrink-0">
-              <div className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-200/90 text-left min-w-[160px]">
-                <div className="text-[10px] font-mono uppercase tracking-wider text-stone-500 font-bold">
-                  Assigned Scope / Territory
-                </div>
-                <div className="text-xs sm:text-sm font-bold text-stone-900 flex items-center gap-1.5 mt-0.5 truncate">
-                  <MapPin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                  <span className="truncate">{currentPersona.territoryOrAsset}</span>
-                </div>
+            {/* Compact Territory + Password Setup Action */}
+            <div className="flex items-center gap-2 flex-wrap md:flex-nowrap shrink-0">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-50 border border-stone-200/90 text-xs font-semibold text-stone-800 max-w-full">
+                <MapPin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span className="truncate">
+                  {isStaff
+                    ? currentPersona.territoryOrAsset
+                    : userServices?.userMeta?.partnerTerritory ||
+                      userServices?.userMeta?.territories?.[0] ||
+                      "Global Account"}
+                </span>
               </div>
 
-              <Link href={activePersona === "templates" ? "/templates" : "/leads/usa"} className="w-full sm:w-auto">
+              {profileStatusLoaded && !hasAccountPassword && (
+                <Link href="/dashboard/settings#password-security">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-lg text-xs font-bold border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 h-8 px-3 cursor-pointer gap-1.5"
+                  >
+                    <KeyRound className="w-3.5 h-3.5 text-amber-700" />
+                    <span>Set Password</span>
+                  </Button>
+                </Link>
+              )}
+
+              <Link
+                href={
+                  activeTab === "templates"
+                    ? "/templates"
+                    : activeTab === "coordinator"
+                    ? "/coordinators/doha"
+                    : "/leads/usa"
+                }
+                className="hidden sm:inline-flex"
+              >
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-full sm:w-auto rounded-xl border-stone-300 text-xs font-semibold text-stone-700 hover:text-stone-900 hover:bg-stone-100"
+                  className="rounded-lg border-stone-300 text-xs font-semibold text-stone-700 hover:text-stone-900 hover:bg-stone-100 h-8 px-3"
                 >
                   <span>Terms & SLAs</span>
-                  <ExternalLink className="w-3.5 h-3.5 ml-1" />
+                  <ExternalLink className="w-3 h-3 ml-1" />
                 </Button>
               </Link>
             </div>
           </div>
 
           {/* ================= TABBAR: STANDALONE PILL TABBAR ================= */}
-          <div className="mt-5 sm:mt-6">
-            <StandalonePillTabBar
-              categories={visibleTabs}
-              activeTab={activeTab}
-              onTabChange={handleTabChange}
-              size="sm"
-            />
-          </div>
+          {visibleTabs.length > 1 && (
+            <div className="mt-3.5 sm:mt-5">
+              <StandalonePillTabBar
+                categories={visibleTabs}
+                activeTab={activeTab}
+                onTabChange={handleTabChange}
+                size="sm"
+              />
+            </div>
+          )}
         </div>
       </section>
 
       {/* ================= TAB CONTENT WRAPPER ================= */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 sm:mt-6">
+        {servicesLoading ? (
+          <div className="bg-white rounded-2xl border border-stone-200 p-10 text-center text-xs text-stone-500 flex items-center justify-center gap-2">
+            <RefreshCw className="w-4 h-4 animate-spin text-amber-600" />
+            <span>Loading your connected services...</span>
+          </div>
+        ) : (
+        <>
+        {!isStaff && visibleTabs.length === 0 && activeTab !== "settings" && (
+          <div className="mb-6 bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-xs font-mono font-bold uppercase tracking-wider text-amber-700">
+                No Active Services Connected Yet
+              </div>
+              <p className="text-xs sm:text-sm text-stone-600 max-w-2xl">
+                Only services linked to your account appear in your workspace navigation. Explore any service below to activate it on your dashboard.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <Link href="/templates">
+                <Button size="sm" variant="outline" className="text-xs rounded-lg cursor-pointer">
+                  Templates
+                </Button>
+              </Link>
+              <Link href="/coordinators/doha">
+                <Button size="sm" variant="outline" className="text-xs rounded-lg cursor-pointer">
+                  Doha Coordinator
+                </Button>
+              </Link>
+              <Link href="/find-room">
+                <Button size="sm" variant="outline" className="text-xs rounded-lg cursor-pointer">
+                  Find Room
+                </Button>
+              </Link>
+              <Link href="/leads/usa">
+                <Button size="sm" variant="outline" className="text-xs rounded-lg cursor-pointer">
+                  Lead Quotas
+                </Button>
+              </Link>
+            </div>
+          </div>
+        )}
         {/* ============================================================== */}
         {/* TAB 1: BROKER LEADS CONSOLE                                    */}
         {/* ============================================================== */}
@@ -1229,7 +1293,7 @@ export function DashboardClient() {
                   99 / 100
                 </div>
                 <p className="mt-3 text-[11px] text-stone-500">
-                  PropGrowth Next.js engine with zero-blocking render.
+                  PropGrower Next.js engine with zero-blocking render.
                 </p>
                 <div className="mt-2 text-[11px] text-stone-400">
                   Zero bounce rate from slow loading
@@ -1326,6 +1390,11 @@ export function DashboardClient() {
         )}
 
         {/* ============================================================== */}
+        {/* TAB: FIELD COORDINATOR WORKSPACE (DOHA / TERRITORIES)          */}
+        {/* ============================================================== */}
+        {activeTab === "coordinator" && <CoordinatorPortalSection />}
+
+        {/* ============================================================== */}
         {/* TAB 3: COORDINATOR ESCROW & DEALS                            */}
         {/* ============================================================== */}
         {activeTab === "escrow" && (
@@ -1385,7 +1454,7 @@ export function DashboardClient() {
                   70% / 30%
                 </div>
                 <p className="mt-3 text-[11px] text-stone-500">
-                  70% to local coordinator · 30% PropGrowth inbound lead origination.
+                  70% to local coordinator · 30% PropGrower inbound lead origination.
                 </p>
                 <div className="mt-2 text-[11px] text-stone-400">
                   Zero desk or tech fees deducted
@@ -1535,106 +1604,15 @@ export function DashboardClient() {
         )}
 
         {/* ============================================================== */}
-        {/* TAB 4: WHATSAPP DISPATCH & ROUTING SETTINGS                    */}
-        {/* ============================================================== */}
-        {activeTab === "routing" && (
-          <div className="max-w-3xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-300">
-            <div className="bg-white rounded-2xl p-5 sm:p-7 border border-stone-200/80 shadow-xs space-y-6">
-              <div>
-                <h2 className="text-lg sm:text-xl font-bold text-stone-900">
-                  WhatsApp Dispatch Routing & Filters
-                </h2>
-                <p className="text-xs sm:text-sm text-stone-600 mt-1">
-                  Configure where instant buyer & luxury tenant inquiries are dispatched. Guaranteed under 90-second delivery.
-                </p>
-              </div>
-
-              <form onSubmit={handleSaveSettings} className="space-y-5">
-                {/* WhatsApp Phone */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-stone-700 uppercase tracking-wide">
-                    Primary WhatsApp Phone for Instant Dispatches
-                  </label>
-                  <Input
-                    value={whatsappNumber}
-                    onChange={(e) => setWhatsappNumber(e.target.value)}
-                    placeholder="+1 (305) 555-0192"
-                    className="h-10 text-sm bg-stone-50/70 border-stone-200 rounded-xl"
-                  />
-                  <p className="text-[11px] text-stone-500">
-                    Inbound pre-screened leads are sent directly to this WhatsApp number within 90 seconds.
-                  </p>
-                </div>
-
-                {/* Minimum Budget Qualification Filter */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-stone-700 uppercase tracking-wide">
-                    Strict Budget Floor Filter
-                  </label>
-                  <Input
-                    value={minBudget}
-                    onChange={(e) => setMinBudget(e.target.value)}
-                    className="h-10 text-sm bg-stone-50/70 border-stone-200 rounded-xl"
-                  />
-                  <p className="text-[11px] text-stone-500">
-                    Inquiries below this threshold are automatically routed away from your exclusive slot.
-                  </p>
-                </div>
-
-                {/* Instant Notifications Toggle */}
-                <div className="p-4 rounded-xl border border-stone-200 bg-stone-50/70 flex items-center justify-between gap-4">
-                  <div>
-                    <div className="text-xs font-bold text-stone-900">
-                      90-Second WhatsApp Alert Ping
-                    </div>
-                    <div className="text-[11px] text-stone-500">
-                      Send audio notification alert alongside complete client dossier.
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setInstantAlerts(!instantAlerts)}
-                    className={`w-12 h-6 rounded-full transition-colors relative cursor-pointer ${
-                      instantAlerts ? "bg-emerald-600" : "bg-stone-300"
-                    }`}
-                  >
-                    <span
-                      className={`block w-5 h-5 rounded-full bg-white shadow-xs transform transition-transform ${
-                        instantAlerts ? "translate-x-6.5" : "translate-x-0.5"
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {/* Save Button */}
-                <div className="pt-2 flex items-center justify-between">
-                  <span className="text-xs text-stone-500">
-                    Changes take effect on your next incoming lead.
-                  </span>
-                  <Button
-                    type="submit"
-                    className="rounded-full bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs h-10 px-6 cursor-pointer"
-                  >
-                    {settingsSaved ? (
-                      <span className="flex items-center gap-1.5">
-                        <Check className="w-4 h-4 text-emerald-400" />
-                        Saved
-                      </span>
-                    ) : (
-                      "Save Preferences"
-                    )}
-                  </Button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
-
-        {/* ============================================================== */}
         {/* TAB 5: TEMPLATES & CODEBASE LICENSE VAULT                      */}
         {/* ============================================================== */}
         {activeTab === "templates" && (
           <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
+            {/* Live Verified Template Purchases & All-Access Pass Downloads */}
+            <UserTemplatesSection />
+
+            {isStaff && (
+              <>
             {/* Top 4 KPI Metrics */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
               <div className="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/80 shadow-xs">
@@ -1877,7 +1855,7 @@ export function DashboardClient() {
                     </div>
                   </div>
                   <p className="text-[11px] text-stone-500">
-                    Invitations grant automated read/write access to your purchased templates on github.com/prop-growth-lab.
+                    Invitations grant automated read/write access to your purchased templates on github.com/prop-grower.
                   </p>
                 </form>
               </div>
@@ -1897,7 +1875,7 @@ export function DashboardClient() {
                 </div>
                 <div className="p-3.5 rounded-xl bg-stone-900 font-mono text-xs text-stone-300 space-y-1.5 overflow-x-auto border border-stone-800">
                   <p className="text-stone-500"># 1. Unzip or clone codebase</p>
-                  <p className="text-amber-300">unzip prop-growth-tradie-v2.4.zip -d my-app</p>
+                  <p className="text-amber-300">unzip prop-grower-tradie-v2.4.zip -d my-app</p>
                   <p className="text-stone-500 pt-1"># 2. Install dependencies & configure env</p>
                   <p className="text-stone-200">cd my-app && npm install</p>
                   <p className="text-stone-500 pt-1"># 3. Launch dev server</p>
@@ -1931,6 +1909,8 @@ export function DashboardClient() {
                 </Link>
               </div>
             </div>
+              </>
+            )}
           </div>
         )}
 
@@ -1938,347 +1918,33 @@ export function DashboardClient() {
         {/* TAB 6: ACCOUNT PROFILE & SECURITY SETTINGS                     */}
         {/* ============================================================== */}
         {activeTab === "settings" && (
-          <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
-            {/* Account Overview Header */}
-            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-stone-900 text-amber-400 font-extrabold text-xl flex items-center justify-center shrink-0 border border-amber-500/40 relative overflow-hidden shadow-sm">
-                  {session?.user?.image ? (
-                    <Image
-                      src={session.user.image}
-                      alt={session.user.name || "User"}
-                      fill
-                      sizes="56px"
-                      className="object-cover"
-                      unoptimized
-                    />
-                  ) : (
-                    <span>{profileName ? profileName.charAt(0).toUpperCase() : "U"}</span>
-                  )}
-                  <span className="absolute bottom-1 right-1 w-3 h-3 rounded-full bg-emerald-500 border-2 border-stone-900" />
-                </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-lg sm:text-xl font-extrabold text-stone-900">
-                      {profileName || "PropGrowth Account"}
-                    </h2>
-                    <span className="px-2.5 py-0.5 rounded-md bg-stone-900 text-amber-400 text-[10px] font-mono font-bold tracking-wider uppercase border border-stone-800">
-                      {displayRole}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold inline-flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                      Active
-                    </span>
-                  </div>
-                  <p className="text-xs text-stone-500 font-mono flex items-center gap-2 flex-wrap">
-                    <span>{session?.user?.email || "Signed In"}</span>
-                    <span>•</span>
-                    <span>Territory: {profileTerritory}</span>
-                  </p>
-                </div>
-              </div>
+          <AccountSettingsSection
+            isStaff={isStaff}
+            onPasswordConfigured={() => setHasAccountPassword(true)}
+          />
+        )}
 
-              <div className="flex items-center gap-2.5 self-start md:self-center">
-                <div className="px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-left">
-                  <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">
-                    Smart Sync Status
-                  </div>
-                  <div className="text-xs font-bold text-stone-800 flex items-center gap-1 mt-0.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>60s Live Polling (Zero Re-Login)</span>
-                  </div>
-                </div>
+        {activeTab === "rooms" && (
+          <div className="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-xs font-mono font-bold uppercase tracking-wider text-amber-700">
+                Find-Room Owner Portal • {userServices?.counts?.ownerRooms || 0} Listing(s)
               </div>
+              <h3 className="text-lg font-extrabold text-stone-900">
+                Manage Your Property Owner Room Listings
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-600 max-w-xl">
+                View your active Doha, Dubai, or Madeira room listings and post new vacant rooms directly on the Find-Room portal.
+              </p>
             </div>
-
-            {/* 2-Column Settings Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Form 1: Profile & WhatsApp Dispatch */}
-              <div className="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs space-y-5">
-                <div className="flex items-center gap-2.5 border-b border-stone-100 pb-3">
-                  <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-800 flex items-center justify-center shrink-0">
-                    <UserCheck className="w-4 h-4 text-amber-700" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-stone-900">
-                      Personal & WhatsApp Dispatch
-                    </h3>
-                    <p className="text-[11px] text-stone-500">
-                      Update your contact and primary real estate territory preferences.
-                    </p>
-                  </div>
-                </div>
-
-                <form onSubmit={handleUpdateProfile} className="space-y-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-stone-700">
-                      Full Legal / Professional Name
-                    </label>
-                    <Input
-                      value={profileName}
-                      onChange={(e) => setProfileName(e.target.value)}
-                      placeholder="e.g. Alexander Wright"
-                      className="h-10 text-xs rounded-xl bg-stone-50/70 border-stone-200 focus:bg-white"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-stone-700">
-                      Email Address
-                    </label>
-                    <div className="relative">
-                      <Input
-                        value={session?.user?.email || ""}
-                        disabled
-                        className="h-10 text-xs rounded-xl bg-stone-100/90 text-stone-600 border-stone-200 cursor-not-allowed font-mono pr-20"
-                      />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
-                        Verified
-                      </span>
-                    </div>
-                    <span className="text-[11px] text-stone-400">
-                      Managed by authentication provider. Contact support to change email.
-                    </span>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-stone-700">
-                      WhatsApp Dispatch Phone Number
-                    </label>
-                    <Input
-                      value={profilePhone}
-                      onChange={(e) => setProfilePhone(e.target.value)}
-                      placeholder="+1 (305) 555-0192"
-                      className="h-10 text-xs rounded-xl bg-stone-50/70 border-stone-200 focus:bg-white font-mono"
-                    />
-                    <span className="text-[11px] text-stone-500">
-                      New buyer inquiries and appointment notifications are dispatched here.
-                    </span>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-stone-700">
-                      Primary Real Estate Market Territory
-                    </label>
-                    <Select
-                      items={DASHBOARD_TERRITORY_OPTIONS}
-                      value={profileTerritory}
-                      onValueChange={(val) => {
-                        if (val) setProfileTerritory(val);
-                      }}
-                    >
-                      <SelectTrigger className="w-full h-10 rounded-xl border border-stone-200 bg-stone-50/70 px-3 text-xs text-stone-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20">
-                        <SelectValue placeholder="Select primary territory" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-white border border-stone-200 text-stone-900 rounded-xl shadow-xl p-1 z-50 w-(--anchor-width) max-w-[calc(100vw-32px)]">
-                        {DASHBOARD_TERRITORY_OPTIONS.map((opt) => (
-                          <SelectItem
-                            key={opt.value}
-                            value={opt.value}
-                            className="text-xs text-stone-700 font-medium rounded-lg px-3 py-2 cursor-pointer transition-colors duration-150 hover:bg-stone-100 hover:text-stone-950 focus:bg-stone-100 focus:text-stone-950 data-[selected]:text-amber-800 data-[selected]:font-bold data-[selected]:bg-amber-50"
-                          >
-                            {opt.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="pt-2">
-                    <Button
-                      type="submit"
-                      disabled={isUpdatingProfile}
-                      className="w-full rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs h-10 cursor-pointer shadow-xs gap-1.5"
-                    >
-                      {isUpdatingProfile ? (
-                        <>
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                          <span>Saving Profile...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Save Contact Preferences</span>
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </form>
-              </div>
-
-              {/* Form 2: Password & Authentication Security */}
-              <div className="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs space-y-5">
-                <div className="flex items-center gap-2.5 border-b border-stone-100 pb-3">
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
-                    <KeyRound className="w-4 h-4 text-blue-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-stone-900">
-                      Password & Account Security
-                    </h3>
-                    <p className="text-[11px] text-stone-500">
-                      {hasAccountPassword
-                        ? "Change your password or manage credentials."
-                        : "Set a password to enable email & password sign-in."}
-                    </p>
-                  </div>
-                </div>
-
-                {!hasAccountPassword && (
-                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200/90 text-xs text-amber-900 space-y-1.5">
-                    <div className="flex items-center gap-1.5 font-bold">
-                      <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                      <span>Google OAuth Account (No Password Set)</span>
-                    </div>
-                    <p className="text-[11px] text-amber-800/90 leading-relaxed">
-                      You are currently signed in via Google. You can create a password below so you can also log in directly using your email and password if Google is ever unavailable.
-                    </p>
-                  </div>
-                )}
-
-                <form onSubmit={handleUpdatePassword} className="space-y-4">
-                  {hasAccountPassword && (
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-stone-700">
-                        Current Password
-                      </label>
-                      <Input
-                        type="password"
-                        value={currentPassword}
-                        onChange={(e) => setCurrentPassword(e.target.value)}
-                        placeholder="••••••••••••"
-                        className="h-10 text-xs rounded-xl bg-stone-50/70 border-stone-200 focus:bg-white"
-                        required
-                      />
-                    </div>
-                  )}
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-stone-700">
-                      {hasAccountPassword ? "New Password" : "Create Account Password"}
-                    </label>
-                    <div className="relative">
-                      <Input
-                        type={showPassword ? "text" : "password"}
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder="8+ chars, uppercase, lowercase, number"
-                        className="h-10 text-xs rounded-xl bg-stone-50/70 border-stone-200 focus:bg-white pr-10"
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 cursor-pointer"
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-stone-700">
-                      Confirm New Password
-                    </label>
-                    <Input
-                      type={showPassword ? "text" : "password"}
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Repeat new password"
-                      className="h-10 text-xs rounded-xl bg-stone-50/70 border-stone-200 focus:bg-white"
-                      required
-                    />
-                  </div>
-
-                  <div className="pt-2">
-                    <Button
-                      type="submit"
-                      disabled={isUpdatingPassword}
-                      className="w-full rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs h-10 cursor-pointer shadow-xs gap-1.5"
-                    >
-                      {isUpdatingPassword ? (
-                        <>
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                          <span>Updating Password...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Lock className="w-3.5 h-3.5" />
-                          <span>{hasAccountPassword ? "Update Password" : "Set Account Password"}</span>
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </form>
-              </div>
-            </div>
-
-            {/* Developer & CRM Dispatch Webhooks Card */}
-            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs space-y-4">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-                    <Code2 className="w-4 h-4 text-emerald-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-stone-900">
-                      Broker CRM & Webhook Integration
-                    </h3>
-                    <p className="text-[11px] text-stone-500">
-                      Sync live WhatsApp and lead inquiries into Follow Up Boss, KVCore, HubSpot, or Salesforce.
-                    </p>
-                  </div>
-                </div>
-
-                <span className="px-2.5 py-1 rounded-md bg-stone-100 text-stone-700 text-xs font-mono font-bold">
-                  API Version: 2026.1
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1 text-xs">
-                <div className="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
-                  <div className="text-[11px] font-bold text-stone-700 uppercase tracking-wider font-mono">
-                    Webhook Destination Endpoint
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-stone-900 text-emerald-400 font-mono text-xs overflow-x-auto select-all">
-                    https://propgrowthlab.com/api/v1/webhook/leads
-                  </div>
-                  <p className="text-[11px] text-stone-500">
-                    Delivers payload with buyer budget, property intent, and pre-screened qualifications in under 90s.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
-                  <div className="text-[11px] font-bold text-stone-700 uppercase tracking-wider font-mono">
-                    PropGrowth API Secret Key
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 p-2.5 rounded-lg bg-stone-900 text-stone-300 font-mono text-xs overflow-hidden text-ellipsis">
-                      pg_live_948f2a••••••••••••••c901
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        if (typeof navigator !== "undefined" && navigator.clipboard) {
-                          navigator.clipboard.writeText("pg_live_948f2a99148bc827103caec901");
-                        }
-                        showToast("API secret key copied to clipboard.");
-                      }}
-                      className="rounded-lg h-9 text-xs font-semibold px-3 border-stone-300 hover:bg-stone-100 shrink-0 gap-1"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Copy</span>
-                    </Button>
-                  </div>
-                  <p className="text-[11px] text-stone-500">
-                    Do not expose this secret key in client-side code.
-                  </p>
-                </div>
-              </div>
-            </div>
+            <Link href="/find-room#list-room" className="shrink-0">
+              <Button className="bg-stone-950 hover:bg-stone-800 text-white font-bold text-xs h-10 px-5 rounded-xl cursor-pointer">
+                Manage / Post Room on Find-Room →
+              </Button>
+            </Link>
           </div>
+        )}
+        </>
         )}
       </main>
 

@@ -199,7 +199,7 @@ export async function GET() {
       depositAmount: `$${(e.depositAmount || 0).toLocaleString()}`,
       directPaymentLink:
         e.directPaymentLink ||
-        `https://propgrowthlab.com/escrow/checkout?dealRef=${e.dealRef}`,
+        `https://propgrower.com/escrow/checkout?dealRef=${e.dealRef}`,
       escrowCustodyStatus: e.escrowCustodyStatus || "HELD_IN_ESCROW",
       ownerDisbursement: `$${(e.ownerDisbursement || 0).toLocaleString()}`,
       platformFee: `$${(e.platformFee || 0).toLocaleString()}`,
