@@ -19,16 +19,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!data) {
     return {
-      title: "Territory Not Found | PropGrower Leads",
+      title: "Territory Leads Not Found",
     };
   }
 
   return {
-    title: `${data.name} Pre-Qualified Real Estate Leads | PropGrower`,
+    title: `${data.name} Pre-Qualified Real Estate Leads`,
     description: `Exclusive tenant and buyer lead allocation for licensed brokers in ${data.name}. Pre-screened budgets, 90-second WhatsApp dispatch, and capped territory slots.`,
+    alternates: {
+      canonical: `https://propgrower.com/leads/${data.id}`,
+    },
     openGraph: {
       title: `${data.name} Real Estate Leads | PropGrower`,
       description: `Exclusive broker allocation for ${data.name}. Average deal size ${data.avgDealSize} with guaranteed 90-sec WhatsApp delivery.`,
+      url: `https://propgrower.com/leads/${data.id}`,
       images: [
         {
           url: "/og.png",

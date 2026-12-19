@@ -47,12 +47,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!data) {
     return {
-      title: "Territory Not Found | PropGrower Coordinators",
+      title: "Territory Coordinators Not Found",
     };
   }
 
   return {
-    title: `${data.name} Exclusive Coordinator Allocation | PropGrower`,
+    title: `${data.name} Exclusive Coordinator Allocation`,
     description: `Apply for exclusive territory coordinator allocation in ${data.name}. 70/30 commission split, instant WhatsApp client routing, and capped 2-coordinator exclusivity per territory.`,
     alternates: {
       canonical: `https://propgrower.com/coordinators/${data.id}`,

@@ -80,3 +80,24 @@ tmp/
 temp/
 *.tmp
 *.bak
+
+# Local Dev Media & Room Uploads (Production uses Cloudinary + tracked site assets in public/)
+/public/room-media/
+/sample-image/
+/media/
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.flv
+*.wmv
+
+# Local Dev Docs, AI Rules & Reference Markdown (Keep README.md tracked on GitHub)
+/docs/
+/.agents/
+/AGENTS.md
+/PROPGROWTH_LAB_MASTER_BLUEPRINT.md
+
+# Local Dev & Seed Scripts (Keep test credentials off GitHub)
+/scripts/

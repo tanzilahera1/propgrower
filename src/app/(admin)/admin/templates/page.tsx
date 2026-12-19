@@ -6,7 +6,7 @@ import AdminTemplatesClient from "./AdminTemplatesClient";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Template Catalog Manager | PropGrower Admin",
+  title: "Admin · Template Catalog Manager",
   description:
     "Manage 105+ Next.js templates: pricing, live demo routes, download links, and publish status.",
   robots: { index: false, follow: false },

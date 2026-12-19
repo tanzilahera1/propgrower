@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PrivacyClient from "./PrivacyClient";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy & Client Data Protection | PropGrower",
+  title: "Privacy Policy & Client Data Protection",
   description:
     "Review PropGrower's Zero-Data-Resale privacy policy. We strictly safeguard luxury stay direct bookings, broker data, and inquiry records under GDPR and CCPA compliance.",
   keywords: [

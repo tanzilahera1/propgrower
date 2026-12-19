@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { DashboardClient } from "./DashboardClient";
 
 export const metadata: Metadata = {
-  title: "Client & Coordinator Portal | PropGrower",
+  title: "Client & Coordinator Portal",
   description:
     "Executive client dashboard for licensed real estate brokers, territory coordinators, and luxury stay operators. Manage daily lead quotas, live WhatsApp dispatches, 70/30 coordinator escrow, and direct stay GMV.",
   openGraph: {

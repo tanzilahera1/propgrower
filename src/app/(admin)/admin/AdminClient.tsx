@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import SidebarEdgeToggle from "@/components/admin/SidebarEdgeToggle";
@@ -354,7 +355,7 @@ const INITIAL_TEMPLATES: TemplateSaleItem[] = [
     templateName: "Direct Stay Turbo Engine",
     tier: "Turnkey 48h ($199)",
     amount: "$199",
-    licenseKey: "PGL-TURBO-9412-DK-PRO",
+    licenseKey: "PG-TURBO-9412-DK-PRO",
     githubInvite: "Granted",
     status: "Active",
     date: "Oct 28, 2026",
@@ -367,7 +368,7 @@ const INITIAL_TEMPLATES: TemplateSaleItem[] = [
     templateName: "Luxury Broker Landing Kit",
     tier: "Source Code ($19)",
     amount: "$19",
-    licenseKey: "PGL-LBL-9410-JP-STD",
+    licenseKey: "PG-LBL-9410-JP-STD",
     githubInvite: "Active",
     status: "Active",
     date: "Oct 27, 2026",
@@ -380,7 +381,7 @@ const INITIAL_TEMPLATES: TemplateSaleItem[] = [
     templateName: "Direct Stay Turbo Engine",
     tier: "Turnkey 48h ($199)",
     amount: "$199",
-    licenseKey: "PGL-TURBO-9398-CH-PRO",
+    licenseKey: "PG-TURBO-9398-CH-PRO",
     githubInvite: "Granted",
     status: "Active",
     date: "Oct 26, 2026",
@@ -393,7 +394,7 @@ const INITIAL_TEMPLATES: TemplateSaleItem[] = [
     templateName: "Luxury Broker Landing Kit",
     tier: "Source Code ($19)",
     amount: "$19",
-    licenseKey: "PGL-LBL-9382-ES-REV",
+    licenseKey: "PG-LBL-9382-ES-REV",
     githubInvite: "Pending",
     status: "Revoked",
     date: "Oct 24, 2026",
@@ -403,7 +404,7 @@ const INITIAL_TEMPLATES: TemplateSaleItem[] = [
 const INITIAL_AGENCY_PROPERTIES: AgencyPropertyItem[] = [
   {
     id: "agency-1",
-    propertyId: "PGL-PROP-01",
+    propertyId: "PG-PROP-01",
     name: "Serena Bali Villas",
     ownerName: "Ketut Aris / Serena Group",
     territory: "Bali / SE Asia",
@@ -417,7 +418,7 @@ const INITIAL_AGENCY_PROPERTIES: AgencyPropertyItem[] = [
   },
   {
     id: "agency-2",
-    propertyId: "PGL-PROP-02",
+    propertyId: "PG-PROP-02",
     name: "Horizon Chalet Alps",
     ownerName: "Christian Sommer",
     territory: "Swiss Alps",
@@ -431,7 +432,7 @@ const INITIAL_AGENCY_PROPERTIES: AgencyPropertyItem[] = [
   },
   {
     id: "agency-3",
-    propertyId: "PGL-PROP-03",
+    propertyId: "PG-PROP-03",
     name: "Villa Marbella Resort",
     ownerName: "Sofia Benitez",
     territory: "Costa del Sol, Spain",
@@ -1053,7 +1054,7 @@ export default function AdminClient() {
       templateName: values.templateName,
       tier: values.tier,
       amount: values.tier.includes("199") ? "$199" : "$19",
-      licenseKey: `PGL-${values.templateName.substring(0, 3).toUpperCase()}-${
+      licenseKey: `PG-${values.templateName.substring(0, 3).toUpperCase()}-${
         (Date.now() % 8999) + 1000
       }-KEY`,
       githubInvite: "Granted",
@@ -1364,10 +1365,9 @@ export default function AdminClient() {
     },
     { type: "divider" },
     {
-      key: "users",
+      key: "users-dir",
       icon: <TeamOutlined />,
-      label: "Admin & RBAC Settings",
-      onClick: () => setActiveTab("users"),
+      label: <Link href="/admin/users">Users & RBAC Directory</Link>,
     },
     {
       key: "dashboard",
@@ -1571,8 +1571,15 @@ export default function AdminClient() {
               }`}
             >
               <Link href="/" className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center text-white font-black text-sm shadow-xs shrink-0">
-                  P
+                <div className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center shrink-0">
+                  <Image
+                    src="/logo.png"
+                    alt="PropGrower"
+                    width={32}
+                    height={32}
+                    unoptimized
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 {!collapsed && (
                   <div>
@@ -1624,10 +1631,13 @@ export default function AdminClient() {
               </div>
             ) : (
               <div className="flex justify-center py-1">
-                <Tooltip title="6 Direct Engines Active" placement="right">
-                  <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+                <Tooltip title="6 Direct Engines Active — Visit Client Portal" placement="right">
+                  <Link
+                    href="/dashboard"
+                    className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600"
+                  >
                     <GlobalOutlined className="text-sm" />
-                  </div>
+                  </Link>
                 </Tooltip>
               </div>
             )}
@@ -1643,8 +1653,15 @@ export default function AdminClient() {
         size={280}
         title={
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-amber-500 flex items-center justify-center text-white font-black text-xs">
-              P
+            <div className="w-7 h-7 rounded-full overflow-hidden flex items-center justify-center shrink-0">
+              <Image
+                src="/logo.png"
+                alt="PropGrower"
+                width={28}
+                height={28}
+                unoptimized
+                className="w-full h-full object-contain"
+              />
             </div>
             <span className="font-bold text-slate-900 text-sm">PropGrower Studio</span>
           </div>

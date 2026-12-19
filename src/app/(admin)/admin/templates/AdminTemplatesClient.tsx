@@ -19,10 +19,8 @@ import {
   Space,
   Spin,
   Switch,
-  Table,
   Tag,
 } from "antd";
-import type { TableColumnsType } from "antd";
 import {
   CameraOutlined,
   CheckCircleOutlined,
@@ -34,6 +32,7 @@ import {
   ReloadOutlined,
   SearchOutlined,
 } from "@ant-design/icons";
+import AdminCardGrid from "@/components/admin/AdminCardGrid";
 import AdminSubShell from "@/components/admin/AdminSubShell";
 import { ITemplateProductClient, ProductStatus, StorageType } from "@/types/template";
 import { getBdPrice, getDiscountedPrice } from "@/utils/templatePrice";
@@ -352,159 +351,128 @@ export default function AdminTemplatesClient() {
     }
   };
 
-  const columns: TableColumnsType<ITemplateProductClient> = [
-    {
-      title: "Preview",
-      key: "thumb",
-      width: 72,
-      render: (_, record) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={record.thumbnail}
-          alt={record.title}
-          className="w-14 h-10 object-cover object-top rounded-md border border-slate-200 bg-slate-100"
-        />
-      ),
-    },
-    {
-      title: "Template & Slug",
-      key: "title",
-      width: 210,
-      render: (_, record) => {
-        const tmplId = getTemplateId(record.slug);
-        return (
-          <div className="space-y-0.5">
-            <div className="font-bold text-xs text-slate-900 line-clamp-1">
-              {record.title}
-            </div>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {tmplId && (
-                <Tag color="blue" className="text-[10px] font-mono m-0 px-1 py-0">
-                  {tmplId}
+  const renderTemplateCard = (record: ITemplateProductClient) => {
+    const tmplId = getTemplateId(record.slug);
+    const usd = getDiscountedPrice(record.regularPriceUSD, record.salePriceUSD);
+    const bdt = getBdPrice(usd, record.salePriceBDT);
+
+    return (
+      <article className="h-full flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-amber-300 transition-colors space-y-3">
+        <div className="space-y-3">
+          <div className="flex items-start gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={record.thumbnail}
+              alt={record.title}
+              className="w-20 h-14 object-cover object-top rounded-lg border border-slate-200 bg-slate-100 shrink-0"
+            />
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="font-bold text-xs text-slate-900 line-clamp-2">
+                {record.title}
+              </div>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {tmplId && (
+                  <Tag color="blue" className="text-[10px] font-mono m-0 px-1 py-0">
+                    {tmplId}
+                  </Tag>
+                )}
+                <Tag className="capitalize m-0 text-[10px]">
+                  {record.subCategory || "website"}
                 </Tag>
-              )}
-              <span className="font-mono text-[11px] text-slate-500 truncate max-w-[130px]">
+              </div>
+              <div className="font-mono text-[11px] text-slate-500 truncate">
                 /{record.slug}
-              </span>
+              </div>
             </div>
           </div>
-        );
-      },
-    },
-    {
-      title: "Category",
-      dataIndex: "subCategory",
-      key: "subCategory",
-      width: 105,
-      render: (sub: string) => (
-        <Tag className="capitalize m-0">{sub || "website"}</Tag>
-      ),
-    },
-    {
-      title: "Pricing",
-      key: "price",
-      width: 115,
-      render: (_, record) => {
-        const usd = getDiscountedPrice(
-          record.regularPriceUSD,
-          record.salePriceUSD
-        );
-        const bdt = getBdPrice(usd, record.salePriceBDT);
-        return (
-          <div className="text-xs">
-            <div className="font-bold text-slate-900">
-              ${usd}{" "}
-              {record.regularPriceUSD > usd && (
-                <span className="line-through text-slate-400 font-normal ml-1">
-                  ${record.regularPriceUSD}
-                </span>
-              )}
+
+          <div className="rounded-lg bg-slate-50 border border-slate-100 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div className="font-bold text-slate-900">
+                ${usd}{" "}
+                {record.regularPriceUSD > usd && (
+                  <span className="line-through text-slate-400 font-normal ml-1">
+                    ${record.regularPriceUSD}
+                  </span>
+                )}
+              </div>
+              <div className="font-mono text-[11px] text-emerald-700 font-semibold">
+                Tk {bdt.toLocaleString()}
+              </div>
             </div>
-            <div className="font-mono text-[11px] text-emerald-700 font-semibold">
-              Tk {bdt.toLocaleString()}
+            <div className="text-right">
+              <div className="text-[10px] text-slate-400 uppercase font-medium">
+                Sales
+              </div>
+              <div className="font-mono text-sm font-black text-slate-800">
+                {record.stats?.sales || 0}
+              </div>
             </div>
           </div>
-        );
-      },
-    },
-    {
-      title: "Published",
-      key: "status",
-      width: 82,
-      render: (_, record) => (
-        <Switch
-          size="small"
-          checked={record.status === ProductStatus.PUBLISHED}
-          onChange={(checked) =>
-            handleQuickPatch(
-              record,
-              {
-                status: checked
-                  ? ProductStatus.PUBLISHED
-                  : ProductStatus.DRAFT,
-              },
-              checked ? "Template published" : "Moved to draft"
-            )
-          }
-        />
-      ),
-    },
-    {
-      title: "Featured",
-      key: "featured",
-      width: 78,
-      render: (_, record) => (
-        <Switch
-          size="small"
-          checked={Boolean(record.featured)}
-          onChange={(checked) =>
-            handleQuickPatch(
-              record,
-              { featured: checked },
-              checked ? "Marked featured" : "Removed featured badge"
-            )
-          }
-        />
-      ),
-    },
-    {
-      title: "Sales",
-      key: "sales",
-      width: 60,
-      render: (_, record) => (
-        <span className="font-mono text-xs font-bold text-slate-700">
-          {record.stats?.sales || 0}
-        </span>
-      ),
-    },
-    {
-      title: "Actions",
-      key: "actions",
-      width: 225,
-      render: (_, record) => (
-        <Space size="small">
-          <Button
-            size="small"
-            icon={<CameraOutlined />}
-            loading={resnappingSlug === record.slug}
-            onClick={() => handleReSnap(record.slug)}
-            title="Capture fresh showcase snapshot"
-          >
-            Re-Snap
-          </Button>
-          <Button
-            size="small"
-            icon={<EditOutlined />}
-            onClick={() => openEditModal(record)}
-            title="Edit Template"
-          />
-          <Link href={`/templates/${record.slug}`} target="_blank">
+
+          <div className="flex items-center justify-between gap-3 text-xs px-1">
+            <label className="flex items-center gap-2 text-slate-600 cursor-pointer">
+              <Switch
+                size="small"
+                checked={record.status === ProductStatus.PUBLISHED}
+                onChange={(checked) =>
+                  handleQuickPatch(
+                    record,
+                    {
+                      status: checked
+                        ? ProductStatus.PUBLISHED
+                        : ProductStatus.DRAFT,
+                    },
+                    checked ? "Template published" : "Moved to draft"
+                  )
+                }
+              />
+              <span>Published</span>
+            </label>
+            <label className="flex items-center gap-2 text-slate-600 cursor-pointer">
+              <Switch
+                size="small"
+                checked={Boolean(record.featured)}
+                onChange={(checked) =>
+                  handleQuickPatch(
+                    record,
+                    { featured: checked },
+                    checked ? "Marked featured" : "Removed featured badge"
+                  )
+                }
+              />
+              <span>Featured</span>
+            </label>
+          </div>
+        </div>
+
+        <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+          <Space size="small" wrap>
             <Button
               size="small"
-              icon={<ExportOutlined />}
-              title="View Live Page"
-            />
-          </Link>
+              icon={<CameraOutlined />}
+              loading={resnappingSlug === record.slug}
+              onClick={() => handleReSnap(record.slug)}
+              title="Capture fresh showcase snapshot"
+            >
+              Re-Snap
+            </Button>
+            <Button
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => openEditModal(record)}
+              title="Edit Template"
+            >
+              Edit
+            </Button>
+            <Link href={`/templates/${record.slug}`} target="_blank">
+              <Button
+                size="small"
+                icon={<ExportOutlined />}
+                title="View Live Page"
+              />
+            </Link>
+          </Space>
           <Popconfirm
             title="Delete this template?"
             description="This removes it permanently from MongoDB and /templates."
@@ -514,10 +482,10 @@ export default function AdminTemplatesClient() {
           >
             <Button size="small" danger icon={<DeleteOutlined />} />
           </Popconfirm>
-        </Space>
-      ),
-    },
-  ];
+        </div>
+      </article>
+    );
+  };
 
   return (
     <AdminSubShell
@@ -616,13 +584,14 @@ export default function AdminTemplatesClient() {
             />
           </div>
 
-          <Table
-            rowKey="_id"
-            columns={columns}
-            dataSource={templates}
+          <AdminCardGrid
+            items={templates}
+            rowKey={(r) => r._id}
+            renderCard={renderTemplateCard}
             loading={loading}
-            scroll={{ x: 940 }}
-            pagination={{ pageSize: 15, showSizeChanger: true }}
+            emptyDescription="No templates matched your filter"
+            defaultPageSize={15}
+            pageSizeOptions={[15, 30, 60]}
           />
         </Card>
       </div>

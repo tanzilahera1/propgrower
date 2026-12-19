@@ -114,7 +114,7 @@ const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "PropGrower",
-  alternateName: "PG",
+  alternateName: "PropGrower",
   url: siteUrl,
   logo: `${siteUrl}/logo.png`,
   description:
@@ -128,7 +128,6 @@ const organizationSchema = {
   },
   sameAs: [
     "https://twitter.com/propgrower",
-    "https://github.com/tanzilahera1/propgrowthlab",
   ],
 };
 

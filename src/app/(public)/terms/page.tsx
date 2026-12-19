@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import TermsClient from "./TermsClient";
 
 export const metadata: Metadata = {
-  title: "Terms of Service & Operational SLA | PropGrower",
+  title: "Terms of Service & Operational SLA",
   description:
     "Review PropGrower's master terms of service, including our 48-hour turnkey website deployment SLA, 70/30 territory coordinator commission split agreement, and lead replacement guarantees.",
   keywords: [

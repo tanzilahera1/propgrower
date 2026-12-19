@@ -119,7 +119,7 @@ export default function TemplateCard({
                 <div className="w-full h-full absolute inset-0 bg-gray-100 animate-pulse" />
               )}
               <div
-                className="scrolling-image absolute top-0 left-0 w-full transition-opacity duration-300"
+                className="scrolling-image absolute top-0 left-0 w-full min-h-[100cqh] transition-opacity duration-300"
                 style={{ opacity: imageLoaded ? 1 : 0 }}
               >
                 <Image
@@ -127,7 +127,7 @@ export default function TemplateCard({
                   alt={product.title}
                   width={600}
                   height={1500}
-                  className="w-full h-auto block"
+                  className="w-full min-h-[100cqh] h-auto object-cover object-top block"
                   sizes="(max-width: 768px) 100vw, 350px"
                   onLoad={() => setImageLoaded(true)}
                 />

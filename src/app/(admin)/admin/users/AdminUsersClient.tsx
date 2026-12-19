@@ -17,10 +17,8 @@ import {
   Select,
   Space,
   Switch,
-  Table,
   Tag,
 } from "antd";
-import type { TableColumnsType } from "antd";
 import {
   CrownOutlined,
   DeleteOutlined,
@@ -29,6 +27,7 @@ import {
   ReloadOutlined,
   SearchOutlined,
 } from "@ant-design/icons";
+import AdminCardGrid from "@/components/admin/AdminCardGrid";
 import AdminSubShell from "@/components/admin/AdminSubShell";
 import User360Drawer, { User360Summary } from "@/components/admin/User360Drawer";
 import {
@@ -319,139 +318,143 @@ export default function AdminUsersClient() {
     return <div className="flex flex-wrap gap-1">{badges}</div>;
   };
 
-  const columns: TableColumnsType<UserRow> = [
-    {
-      title: "User",
-      key: "user",
-      width: 240,
-      render: (_, record) => (
-        <div className="flex items-center gap-2.5">
-          <Avatar
-            size={34}
-            style={{ backgroundColor: "#0f172a", color: "#f59e0b" }}
-            className="font-bold shrink-0 text-xs"
-          >
-            {(record.fullname || record.email || "U").charAt(0).toUpperCase()}
-          </Avatar>
-          <div className="min-w-0">
-            <div className="font-bold text-xs text-slate-900 truncate max-w-[175px]">
-              {record.fullname}
+  const renderUserCard = (record: UserRow) => {
+    const isSelf = record.email.toLowerCase() === currentEmail;
+    const targetIsSuper = isSuperAdminRole(record.role);
+    const roleDisabled =
+      !actorIsAdmin || isSelf || (targetIsSuper && !actorIsSuper);
+    const canDelete =
+      actorIsAdmin && !isSelf && !isSuperAdminRole(record.role);
+
+    return (
+      <article className="h-full flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-amber-300 transition-colors space-y-3">
+        <div className="space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Avatar
+                size={36}
+                style={{ backgroundColor: "#0f172a", color: "#f59e0b" }}
+                className="font-bold shrink-0 text-xs"
+              >
+                {(record.fullname || record.email || "U").charAt(0).toUpperCase()}
+              </Avatar>
+              <div className="min-w-0">
+                <div className="font-bold text-xs text-slate-900 truncate">
+                  {record.fullname}
+                </div>
+                <div className="text-[11px] text-slate-500 truncate">
+                  {record.email}
+                </div>
+                <div className="text-[10px] font-mono text-slate-400 truncate">
+                  {record.userId} {record.mobile ? `• ${record.mobile}` : ""}
+                </div>
+              </div>
             </div>
-            <div className="text-[11px] text-slate-500 truncate max-w-[175px]">
-              {record.email}
-            </div>
-            <div className="text-[10px] font-mono text-slate-400">
-              {record.userId} {record.mobile ? `• ${record.mobile}` : ""}
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: "Role & Territories",
-      key: "role",
-      width: 220,
-      render: (_, record) => {
-        const isSelf = record.email.toLowerCase() === currentEmail;
-        const targetIsSuper = isSuperAdminRole(record.role);
-        const disabled =
-          !actorIsAdmin || isSelf || (targetIsSuper && !actorIsSuper);
-        return (
-          <div className="space-y-1.5">
-            <Select
-              size="small"
-              value={record.role}
-              disabled={disabled}
-              loading={updatingKey === `${record._id}-role`}
-              getPopupContainer={() => document.body}
-              onChange={(val) =>
-                handlePatchUser(
-                  record,
-                  { role: val },
-                  `Role updated to ${formatUserRole(val)}`
-                )
+            <Tag
+              color={
+                record.status === "Active"
+                  ? "success"
+                  : record.status === "Pending"
+                  ? "warning"
+                  : "error"
               }
-              className="w-48"
-              options={ROLE_OPTIONS.filter(
-                (opt) => opt.value !== UserRole.SUPER_ADMIN || actorIsSuper
-              )}
-            />
-            <div className="flex flex-wrap gap-1">
+              className="m-0 text-[10px] font-semibold shrink-0"
+            >
+              {record.status}
+            </Tag>
+          </div>
+
+          <div className="rounded-lg bg-slate-50 border border-slate-100 p-2.5 space-y-2 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <div className="text-[10px] text-slate-400 uppercase font-semibold mb-1">
+                  System Role
+                </div>
+                <Select
+                  size="small"
+                  value={record.role}
+                  disabled={roleDisabled}
+                  loading={updatingKey === `${record._id}-role`}
+                  getPopupContainer={() => document.body}
+                  onChange={(val) =>
+                    handlePatchUser(
+                      record,
+                      { role: val },
+                      `Role updated to ${formatUserRole(val)}`
+                    )
+                  }
+                  className="w-full"
+                  options={ROLE_OPTIONS.filter(
+                    (opt) => opt.value !== UserRole.SUPER_ADMIN || actorIsSuper
+                  )}
+                />
+              </div>
+              <div>
+                <div className="text-[10px] text-slate-400 uppercase font-semibold mb-1">
+                  Account Status
+                </div>
+                <Select
+                  size="small"
+                  value={record.status}
+                  disabled={isSelf}
+                  loading={updatingKey === `${record._id}-status`}
+                  getPopupContainer={() => document.body}
+                  onChange={(val) =>
+                    handlePatchUser(
+                      record,
+                      { status: val },
+                      `Status changed to ${val}`
+                    )
+                  }
+                  className="w-full"
+                  options={[
+                    { value: "Active", label: "Active" },
+                    { value: "Pending", label: "Pending" },
+                    { value: "Suspended", label: "Suspended" },
+                  ]}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1 pt-0.5">
               {(record.territories || ["Doha"]).map((t) => (
                 <Tag
                   key={t}
-                  className="m-0 text-[10px] bg-slate-50 border-slate-200 text-slate-700"
+                  className="m-0 text-[10px] bg-white border-slate-200 text-slate-700"
                 >
                   {t}
                 </Tag>
               ))}
             </div>
           </div>
-        );
-      },
-    },
-    {
-      title: "Active Services (5 Verticals)",
-      key: "services",
-      width: 245,
-      render: (_, record) => renderServiceMatrix(record),
-    },
-    {
-      title: "Status",
-      key: "status",
-      width: 118,
-      render: (_, record) => {
-        const isSelf = record.email.toLowerCase() === currentEmail;
-        return (
-          <Select
-            size="small"
-            value={record.status}
-            disabled={isSelf}
-            loading={updatingKey === `${record._id}-status`}
-            getPopupContainer={() => document.body}
-            onChange={(val) =>
-              handlePatchUser(record, { status: val }, `Status changed to ${val}`)
-            }
-            className="w-28"
-            options={[
-              { value: "Active", label: "Active" },
-              { value: "Pending", label: "Pending" },
-              { value: "Suspended", label: "Suspended" },
-            ]}
-          />
-        );
-      },
-    },
-    {
-      title: "Templates Pass",
-      key: "pass",
-      width: 105,
-      render: (_, record) => (
-        <Switch
-          size="small"
-          checked={Boolean(record.hasAllTemplatesAccessPass)}
-          loading={updatingKey === `${record._id}-hasAllTemplatesAccessPass`}
-          onChange={(checked) =>
-            handlePatchUser(
-              record,
-              { hasAllTemplatesAccessPass: checked },
-              checked
-                ? `All-Templates Pass granted to ${record.fullname}`
-                : `All-Templates Pass revoked for ${record.fullname}`
-            )
-          }
-        />
-      ),
-    },
-    {
-      title: "360° Actions",
-      key: "actions",
-      width: 145,
-      render: (_, record) => {
-        const isSelf = record.email.toLowerCase() === currentEmail;
-        const canDelete =
-          actorIsAdmin && !isSelf && !isSuperAdminRole(record.role);
-        return (
+
+          <div className="space-y-1">
+            <div className="text-[10px] text-slate-400 uppercase font-semibold">
+              Active Services (5 Verticals)
+            </div>
+            {renderServiceMatrix(record)}
+          </div>
+        </div>
+
+        <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+          <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+            <Switch
+              size="small"
+              checked={Boolean(record.hasAllTemplatesAccessPass)}
+              loading={updatingKey === `${record._id}-hasAllTemplatesAccessPass`}
+              onChange={(checked) =>
+                handlePatchUser(
+                  record,
+                  { hasAllTemplatesAccessPass: checked },
+                  checked
+                    ? `All-Templates Pass granted to ${record.fullname}`
+                    : `All-Templates Pass revoked for ${record.fullname}`
+                )
+              }
+            />
+            <span>All-Pass</span>
+          </label>
+
           <Space size="small">
             <Button
               size="small"
@@ -463,7 +466,7 @@ export default function AdminUsersClient() {
                 setDrawerOpen(true);
               }}
             >
-              360°
+              360° Profile
             </Button>
             {canDelete && (
               <Popconfirm
@@ -477,10 +480,10 @@ export default function AdminUsersClient() {
               </Popconfirm>
             )}
           </Space>
-        );
-      },
-    },
-  ];
+        </div>
+      </article>
+    );
+  };
 
   return (
     <AdminSubShell
@@ -645,13 +648,13 @@ export default function AdminUsersClient() {
             />
           </div>
 
-          <Table
-            rowKey="_id"
-            columns={columns}
-            dataSource={users}
+          <AdminCardGrid
+            items={users}
+            rowKey={(r) => r._id}
+            renderCard={renderUserCard}
             loading={loading}
-            scroll={{ x: 960 }}
-            pagination={{ pageSize: 15, showSizeChanger: true }}
+            emptyDescription="No users matched your filters"
+            defaultPageSize={12}
           />
         </Card>
       </div>

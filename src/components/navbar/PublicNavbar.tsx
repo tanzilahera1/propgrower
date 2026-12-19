@@ -111,9 +111,9 @@ export function PublicNavbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-3 lg:px-4 xl:px-8">
-        <div className="flex items-center justify-between h-12 sm:h-13.5 lg:h-14">
+        <div className="flex items-center justify-between gap-2 h-12 sm:h-13.5 lg:h-14 min-w-0">
           {/* ================= LEFT: SINGLE-LINE LOGO ================= */}
-          <div className="flex-shrink-0">
+          <div className="min-w-0 shrink">
             <PropGrowthLogo size="sm" className="gap-1.5 sm:gap-2 xl:gap-2.5" />
           </div>
 
@@ -167,19 +167,19 @@ export function PublicNavbar() {
           </div>
 
           {/* ================= MOBILE TOP HEADER CONTROLS (CLEAN WITH USER PLACEHOLDER) ================= */}
-          <div className="flex items-center gap-1.5 md:hidden">
-            <Link href="/agency#audit-form">
+          <div className="flex items-center gap-1.5 md:hidden shrink-0">
+            <Link href="/agency#audit-form" className="shrink-0">
               <Button
                 size="sm"
-                className="rounded-full text-[11px] font-bold px-2.5 h-7.5 bg-gradient-to-r from-amber-600 via-amber-500 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white whitespace-nowrap shadow-xs cursor-pointer flex items-center gap-1 active:scale-95 transition-transform"
+                className="rounded-full text-[10.5px] sm:text-[11px] font-bold px-2 sm:px-2.5 h-7.5 bg-gradient-to-r from-amber-600 via-amber-500 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white whitespace-nowrap shadow-xs cursor-pointer flex items-center gap-1 active:scale-95 transition-transform"
               >
                 <span>Book Audit</span>
-                <Sparkles className="w-3 h-3 text-white" />
+                <Sparkles className="w-3 h-3 text-white shrink-0" />
               </Button>
             </Link>
 
             {/* Mobile User Profile Menu Dropdown */}
-            <UserNavDropdown isMobile />
+            <UserNavDropdown isMobile className="shrink-0" />
           </div>
         </div>
       </div>

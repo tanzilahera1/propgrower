@@ -51,7 +51,6 @@ const TerritorySchema = new Schema<ITerritory>(
 
 // Indexes for fast multi-level hierarchical drill-down
 TerritorySchema.index({ countryCode: 1, divisionOrState: 1, districtOrCity: 1, upazilaOrThana: 1 });
-TerritorySchema.index({ code: 1 }, { unique: true });
 
 export const Territory: Model<ITerritory> =
   mongoose.models.Territory ||

@@ -85,7 +85,7 @@ export function TerritoryLeadClient({ territory }: Props) {
       badge: "Exclusive Lock",
       features: [
         `150+ Ultra-luxury tier leads dispatched monthly in ${territory.shortName}`,
-        `Territory Lock: Capped at maximum ${territory.slotsRemaining} brokers in your hub`,
+        `Territory Lock: Capped at maximum ${territory.slotsRemaining} ${territory.slotsRemaining === 1 ? "broker" : "brokers"} in your hub`,
         "High-ticket filtering for prime penthouses, villas & luxury sales",
         "Dedicated account manager & CRM direct webhook sync",
         "Complimentary high-converting broker landing page setup",

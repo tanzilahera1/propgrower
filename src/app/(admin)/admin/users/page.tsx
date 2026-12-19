@@ -6,7 +6,7 @@ import AdminUsersClient from "./AdminUsersClient";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Users & RBAC Management | PropGrower Admin",
+  title: "Admin · Users & RBAC Management",
   description:
     "Manage PropGrower user accounts, staff roles, All-Templates Passes, and customer purchase histories.",
   robots: { index: false, follow: false },

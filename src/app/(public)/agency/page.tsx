@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AgencyClient from "./AgencyClient";
 
 export const metadata: Metadata = {
-  title: "360° Hospitality Growth Agency | PropGrower",
+  title: "360° Hospitality Growth Agency",
   description:
     "Eliminate 25% OTA commissions with custom direct booking funnels and targeted Meta/Google ads for luxury villas and boutique resorts. $350/month predictable retainer model.",
   keywords: [

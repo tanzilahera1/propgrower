@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connection } from "next/server";
+import { auth } from "@/auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import Lead from "@/models/Lead";
 import AuditLog from "@/models/AuditLog";
 import { PartnerApplication } from "@/models/PartnerApplication";
 import { UserModel } from "@/models/User";
+import { isStaffRole } from "@/types/enums";
 import { sendNotification } from "@/lib/notifications";
 import { createNotionLead, getNotionLeads } from "@/lib/notionSync";
 
@@ -23,15 +25,24 @@ function generateTicketId(countryCode?: string, cityOrArea?: string): string {
 export async function GET(request: NextRequest) {
   await connection();
   try {
-    // 1. If Notion CRM is configured and returns data, prioritize Notion as Headless CMS
-    const notionLeads = await getNotionLeads();
-    if (notionLeads && notionLeads.length > 0) {
-      return NextResponse.json({
-        success: true,
-        source: "notion_crm",
-        count: notionLeads.length,
-        leads: notionLeads,
-      });
+    const session = await auth();
+    if (!session?.user?.email) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    const staff = isStaffRole(session.user.role);
+
+    // 1. If Notion CRM is configured and caller is staff, prioritize Notion as Headless CMS
+    if (staff) {
+      const notionLeads = await getNotionLeads();
+      if (notionLeads && notionLeads.length > 0) {
+        return NextResponse.json({
+          success: true,
+          source: "notion_crm",
+          count: notionLeads.length,
+          leads: notionLeads,
+        });
+      }
     }
 
     await connectToDatabase();
@@ -52,8 +63,17 @@ export async function GET(request: NextRequest) {
     if (category && category !== "all") {
       query.leadCategory = category;
     }
-    if (email && email !== "all") {
-      query.email = email;
+    if (staff) {
+      if (email && email !== "all") {
+        query.email = email;
+      }
+    } else {
+      const sessionEmail = session.user.email.trim().toLowerCase();
+      const sessionName = session.user.name?.trim();
+      query.$or = [
+        { email: sessionEmail },
+        ...(sessionName ? [{ assignedBroker: sessionName }] : []),
+      ];
     }
 
     const leads = await Lead.find(query).sort({ createdAt: -1 }).limit(100);

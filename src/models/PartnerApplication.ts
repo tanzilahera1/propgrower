@@ -8,7 +8,7 @@ export interface IPartnerApplication extends Document {
   territory: string;
   experience: string;
   agencyAffiliation?: string;
-  agreedSplit: string; // "70/30" or "80/20"
+  agreedSplit: string; // Standard "70/30" coordinator split
   status: "pending_review" | "approved" | "active" | "rejected";
   notes?: string;
   dealsClosed: number;
@@ -26,7 +26,7 @@ const PartnerApplicationSchema = new Schema<IPartnerApplication>(
     territory: { type: String, required: true },
     experience: { type: String, required: true },
     agencyAffiliation: { type: String, trim: true },
-    agreedSplit: { type: String, default: "75/25" },
+    agreedSplit: { type: String, default: "70/30" },
     status: {
       type: String,
       enum: ["pending_review", "approved", "active", "rejected"],

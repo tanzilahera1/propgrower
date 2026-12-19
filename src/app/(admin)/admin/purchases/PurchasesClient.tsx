@@ -17,11 +17,9 @@ import {
   Select,
   Space,
   Switch,
-  Table,
   Tag,
   Tooltip,
 } from "antd";
-import type { TableColumnsType } from "antd";
 import {
   CheckCircleOutlined,
   CloseCircleOutlined,
@@ -32,6 +30,7 @@ import {
   ReloadOutlined,
   SearchOutlined,
 } from "@ant-design/icons";
+import AdminCardGrid from "@/components/admin/AdminCardGrid";
 import AdminSubShell from "@/components/admin/AdminSubShell";
 import { getBdPrice, getDiscountedPrice } from "@/utils/templatePrice";
 
@@ -254,178 +253,155 @@ export default function PurchasesClient() {
     return <Tag>{method}</Tag>;
   };
 
-  const columns: TableColumnsType<TemplateOrderRecord> = [
-    {
-      title: "Order ID & Date",
-      key: "orderId",
-      width: 200,
-      render: (_, record) => (
-        <div className="space-y-1">
-          <div className="font-mono font-bold text-xs text-slate-900 flex items-center gap-1.5">
-            <span>{record.orderId}</span>
-            <Tooltip title="Copy Order ID">
-              <CopyOutlined
-                className="text-slate-400 hover:text-amber-600 cursor-pointer"
-                onClick={() => copyText(record.orderId, "Order ID")}
-              />
-            </Tooltip>
+  const renderOrderCard = (record: TemplateOrderRecord) => {
+    const statusTag =
+      record.status === "verified" ? (
+        <Tag color="success" className="m-0 font-semibold">
+          VERIFIED
+        </Tag>
+      ) : record.status === "rejected" ? (
+        <Tag color="error" className="m-0 font-semibold">
+          REJECTED
+        </Tag>
+      ) : (
+        <Tag color="warning" className="m-0 font-semibold">
+          PENDING
+        </Tag>
+      );
+
+    return (
+      <article className="h-full flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-amber-300 transition-colors space-y-3">
+        <div className="space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="font-mono font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                <span className="truncate">{record.orderId}</span>
+                <Tooltip title="Copy Order ID">
+                  <CopyOutlined
+                    className="text-slate-400 hover:text-amber-600 cursor-pointer shrink-0"
+                    onClick={() => copyText(record.orderId, "Order ID")}
+                  />
+                </Tooltip>
+              </div>
+              <div className="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5">
+                <span>
+                  {new Date(record.createdAt).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </span>
+                {record.source === "admin-manual" && (
+                  <Tag color="blue" className="text-[10px] m-0 px-1 py-0">
+                    Manual
+                  </Tag>
+                )}
+              </div>
+            </div>
+            {statusTag}
           </div>
-          <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
-            <span>
-              {new Date(record.createdAt).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </span>
-            {record.source === "admin-manual" && (
-              <Tag color="blue" className="text-[10px] m-0 px-1 py-0">
-                Manual
+
+          <div className="space-y-1">
+            {record.orderType === "all-templates-pass" ? (
+              <Tag color="gold" icon={<CrownOutlined />} className="m-0 font-bold">
+                All-Templates Pass
+              </Tag>
+            ) : (
+              <Tag color="geekblue" className="m-0">
+                Single Template
               </Tag>
             )}
+            <div className="text-xs font-semibold text-slate-800 line-clamp-2">
+              {record.productTitle}
+            </div>
+          </div>
+
+          <div className="rounded-lg bg-slate-50 border border-slate-100 p-2.5 text-xs space-y-0.5">
+            <div className="font-semibold text-slate-900 truncate">
+              {record.customerInfo.name}
+            </div>
+            <div className="text-slate-500 truncate">{record.customerInfo.email}</div>
+            <div className="font-mono text-[11px] text-slate-600">
+              {record.customerInfo.phone}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-white px-2.5 py-2 text-xs">
+            <div className="space-y-1 min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {formatMethodLabel(record.paymentMethod)}
+                <span className="font-mono text-slate-700 text-[11px]">
+                  {record.manualPaymentInfo?.paymentNumber}
+                </span>
+              </div>
+              <div className="font-mono text-[11px] bg-slate-100 px-2 py-0.5 rounded inline-flex items-center gap-1.5 max-w-full">
+                <span className="font-bold text-slate-800 truncate">
+                  {record.manualPaymentInfo?.transactionId}
+                </span>
+                <CopyOutlined
+                  className="text-slate-400 hover:text-amber-600 cursor-pointer shrink-0"
+                  onClick={() =>
+                    copyText(
+                      record.manualPaymentInfo?.transactionId || "",
+                      "Transaction ID"
+                    )
+                  }
+                />
+              </div>
+            </div>
+            <div className="text-right shrink-0">
+              <div className="text-[10px] text-slate-400 uppercase font-medium">
+                Amount
+              </div>
+              <div className="font-mono font-black text-slate-900 text-sm">
+                {record.currency === "BDT"
+                  ? `Tk ${record.amount.toLocaleString()}`
+                  : `$${record.amount.toLocaleString()}`}
+              </div>
+            </div>
           </div>
         </div>
-      ),
-    },
-    {
-      title: "Customer",
-      key: "customer",
-      width: 220,
-      render: (_, record) => (
-        <div className="space-y-0.5 text-xs">
-          <div className="font-semibold text-slate-900">
-            {record.customerInfo.name}
-          </div>
-          <div className="text-slate-500 truncate max-w-[200px]">
-            {record.customerInfo.email}
-          </div>
-          <div className="font-mono text-[11px] text-slate-600">
-            {record.customerInfo.phone}
-          </div>
+
+        <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+          <Button
+            size="small"
+            icon={<EyeOutlined />}
+            onClick={() => setDetailOrder(record)}
+          >
+            Details
+          </Button>
+          <Space size="small">
+            {record.status !== "verified" && (
+              <Button
+                size="small"
+                type="primary"
+                loading={actionLoadingId === record._id}
+                icon={<CheckCircleOutlined />}
+                onClick={() => handleApprove(record)}
+                className="bg-emerald-600 hover:bg-emerald-500"
+              >
+                Approve
+              </Button>
+            )}
+            {record.status !== "rejected" && (
+              <Button
+                size="small"
+                danger
+                loading={actionLoadingId === record._id}
+                icon={<CloseCircleOutlined />}
+                onClick={() => {
+                  setRejectModalOrder(record);
+                  setRejectionReason("");
+                }}
+              >
+                Reject
+              </Button>
+            )}
+          </Space>
         </div>
-      ),
-    },
-    {
-      title: "Product / Access",
-      key: "product",
-      width: 230,
-      render: (_, record) => (
-        <div className="space-y-1">
-          {record.orderType === "all-templates-pass" ? (
-            <Tag color="gold" icon={<CrownOutlined />} className="m-0 font-bold">
-              All-Templates Pass
-            </Tag>
-          ) : (
-            <Tag color="geekblue" className="m-0">
-              Single Template
-            </Tag>
-          )}
-          <div className="text-xs font-medium text-slate-800 line-clamp-1">
-            {record.productTitle}
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: "Payment & TrxID",
-      key: "payment",
-      width: 210,
-      render: (_, record) => (
-        <div className="space-y-1 text-xs">
-          <div className="flex items-center gap-1.5">
-            {formatMethodLabel(record.paymentMethod)}
-            <span className="font-mono text-slate-700">
-              {record.manualPaymentInfo?.paymentNumber}
-            </span>
-          </div>
-          <div className="font-mono text-[11px] bg-slate-100 px-2 py-0.5 rounded inline-flex items-center gap-1.5">
-            <span className="font-bold text-slate-800">
-              {record.manualPaymentInfo?.transactionId}
-            </span>
-            <CopyOutlined
-              className="text-slate-400 hover:text-amber-600 cursor-pointer"
-              onClick={() =>
-                copyText(
-                  record.manualPaymentInfo?.transactionId || "",
-                  "Transaction ID"
-                )
-              }
-            />
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: "Amount",
-      key: "amount",
-      width: 115,
-      render: (_, record) => (
-        <span className="font-mono font-bold text-slate-900 text-xs">
-          {record.currency === "BDT"
-            ? `Tk ${record.amount.toLocaleString()}`
-            : `$${record.amount.toLocaleString()}`}
-        </span>
-      ),
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      width: 115,
-      render: (status: string) => {
-        if (status === "verified") {
-          return <Tag color="success">VERIFIED</Tag>;
-        }
-        if (status === "rejected") {
-          return <Tag color="error">REJECTED</Tag>;
-        }
-        return <Tag color="warning">PENDING</Tag>;
-      },
-    },
-    {
-      title: "Actions",
-      key: "actions",
-      fixed: "right",
-      width: 210,
-      render: (_, record) => (
-        <Space size="small">
-          <Tooltip title="Inspect Details">
-            <Button
-              size="small"
-              icon={<EyeOutlined />}
-              onClick={() => setDetailOrder(record)}
-            />
-          </Tooltip>
-          {record.status !== "verified" && (
-            <Button
-              size="small"
-              type="primary"
-              loading={actionLoadingId === record._id}
-              icon={<CheckCircleOutlined />}
-              onClick={() => handleApprove(record)}
-              className="bg-emerald-600 hover:bg-emerald-500"
-            >
-              Approve
-            </Button>
-          )}
-          {record.status !== "rejected" && (
-            <Button
-              size="small"
-              danger
-              loading={actionLoadingId === record._id}
-              icon={<CloseCircleOutlined />}
-              onClick={() => {
-                setRejectModalOrder(record);
-                setRejectionReason("");
-              }}
-            >
-              Reject
-            </Button>
-          )}
-        </Space>
-      ),
-    },
-  ];
+      </article>
+    );
+  };
 
   return (
     <AdminSubShell
@@ -536,13 +512,13 @@ export default function PurchasesClient() {
             </div>
           </div>
 
-          <Table
-            rowKey="_id"
-            columns={columns}
-            dataSource={orders}
+          <AdminCardGrid
+            items={orders}
+            rowKey={(r) => r._id}
+            renderCard={renderOrderCard}
             loading={loading}
-            scroll={{ x: 1120 }}
-            pagination={{ pageSize: 15, showSizeChanger: true }}
+            emptyDescription="No template orders found"
+            defaultPageSize={12}
           />
         </Card>
       </div>

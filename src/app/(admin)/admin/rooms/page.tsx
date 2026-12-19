@@ -6,7 +6,7 @@ import RoomsAdminClient from "./RoomsAdminClient";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Find-Room Doha & Marketplace Ops | PropGrower Admin",
+  title: "Admin · Find-Room Doha & Marketplace Ops",
   description:
     "Manage owner room listings, seeker requests, room matching, and owner commissions across Doha, Madeira, and Dubai.",
   robots: { index: false, follow: false },

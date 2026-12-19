@@ -26,7 +26,7 @@ function generateAdminOrderId(): string {
   const dd = String(now.getDate()).padStart(2, "0");
   const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
   const ts = Date.now().toString(36).slice(-2).toUpperCase();
-  return `PGL-ADM-${yy}${mm}${dd}-${ts}${rand}`;
+  return `PG-ADM-${yy}${mm}${dd}-${ts}${rand}`;
 }
 
 export async function GET(request: NextRequest) {

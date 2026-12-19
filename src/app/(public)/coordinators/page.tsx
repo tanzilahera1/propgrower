@@ -43,7 +43,7 @@ const coordinatorsFaqSchema = {
 };
 
 export const metadata: Metadata = {
-  title: "The Coordinator Network | PropGrower",
+  title: "The Coordinator Network",
   description:
     "Join PropGrower as an exclusive real estate and room rental coordinator across the USA, UK, Canada, Australia, EU, and UAE. You manage local viewings; keep guaranteed 70% commission (70/30 split).",
   keywords: [

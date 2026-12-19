@@ -6,7 +6,7 @@ import PurchasesClient from "./PurchasesClient";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Template Purchases & Verification | PropGrower Admin",
+  title: "Admin · Template Purchases & Verification",
   description:
     "Verify bKash, Nagad, and Rocket template orders, manage All-Templates Passes, and record manual orders.",
   robots: { index: false, follow: false },

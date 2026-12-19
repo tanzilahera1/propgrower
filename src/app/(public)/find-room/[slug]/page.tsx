@@ -73,19 +73,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!config) {
     return {
-      title: "Find Verified Rooms & Apartments | PropGrower",
+      title: "Find Verified Rooms & Apartments",
       description:
         "Global room rental network with anti-cheat tickets and luggage moving services across Doha, Madeira, Dubai and Tier-1 hubs.",
     };
   }
 
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://propgrower.com";
+  const canonicalUrl = `${baseUrl}/find-room/${config.slug}`;
+
   return {
-    title: `Find Verified Rooms in ${config.name} (${config.countryName}) | PropGrower`,
+    title: `Find Verified Rooms in ${config.name} (${config.countryName})`,
     description: config.heroSubheadline,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       title: `${config.flag} Verified Rooms & Bedspaces in ${config.name} - PropGrower`,
       description: config.heroSubheadline,
+      url: canonicalUrl,
       siteName: "PropGrower Global Rental Network",
+      locale: "en_US",
       type: "website",
       images: [
         {

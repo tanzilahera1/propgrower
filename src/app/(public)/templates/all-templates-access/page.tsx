@@ -4,7 +4,7 @@ import { getPublishedTemplates } from "@/lib/templatesData";
 import AllTemplatesAccessClient from "./AllTemplatesAccessClient";
 
 export const metadata: Metadata = {
-  title: "All-Templates Lifetime Access Pass | PropGrower",
+  title: "All-Templates Lifetime Access Pass",
   description:
     "Unlock lifetime access to 105+ production-ready Next.js website templates with commercial client license via bKash, Nagad, Rocket, Payoneer, or WhatsApp.",
 };

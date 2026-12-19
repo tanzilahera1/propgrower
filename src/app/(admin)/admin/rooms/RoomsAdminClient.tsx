@@ -14,11 +14,9 @@ import {
   Row,
   Select,
   Space,
-  Table,
   Tabs,
   Tag,
 } from "antd";
-import type { TableColumnsType } from "antd";
 import {
   CheckCircleOutlined,
   CloseCircleOutlined,
@@ -34,6 +32,7 @@ import {
   TeamOutlined,
   VideoCameraOutlined,
 } from "@ant-design/icons";
+import AdminCardGrid from "@/components/admin/AdminCardGrid";
 import AdminSubShell from "@/components/admin/AdminSubShell";
 
 interface AssignedLeadItem {
@@ -283,117 +282,113 @@ export default function RoomsAdminClient() {
     }
   };
 
-  const listingColumns: TableColumnsType<RoomListingRow> = [
-    {
-      title: "Code & City",
-      key: "code",
-      width: 150,
-      render: (_, r) => (
-        <div className="space-y-1">
-          <div className="font-mono font-bold text-xs text-slate-900">
-            {r.listingCode}
-          </div>
-          <Tag
-            color={r.city === "doha" ? "gold" : r.city === "madeira" ? "green" : "blue"}
-            className="uppercase m-0 text-[10px] font-bold"
-          >
-            {r.city}
-          </Tag>
-        </div>
-      ),
-    },
-    {
-      title: "Room & Media",
-      key: "title",
-      width: 260,
-      render: (_, r) => (
-        <div className="flex items-start gap-2.5 text-xs">
-          {r.images && r.images[0] ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={r.images[0]}
-              alt={r.title}
-              className="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0"
-            />
-          ) : null}
-          <div className="space-y-0.5 min-w-0">
-            <div className="font-bold text-slate-900 line-clamp-1">{r.title}</div>
-            <div className="text-slate-500">
-              {r.neighborhood} • {r.roomType}
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-              {r.images && r.images.length > 0 && (
-                <Tag className="m-0 text-[10px]">{r.images.length} photo(s)</Tag>
-              )}
-              {r.videoUrl && (
-                <a
-                  href={r.videoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-amber-700 font-semibold hover:underline"
-                >
-                  <VideoCameraOutlined /> Video Tour
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: "Coordinator / Owner",
-      key: "owner",
-      width: 215,
-      render: (_, r) => (
-        <div className="text-xs space-y-0.5">
-          {r.submittedByRole === "coordinator" && (
-            <div className="mb-1">
-              <Tag color="purple" className="m-0 text-[10px] font-bold">
-                COORD: {r.coordinatorName || "Partner"}
+  const renderListingCard = (r: RoomListingRow) => {
+    const comm = Number(r.commissionAmount || 0);
+    const share70 = r.coordinatorShare70Amount || Math.round(comm * 0.7);
+    const share30 = r.platformShare30Amount || Math.max(0, comm - share70);
+
+    return (
+      <article className="h-full flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-amber-300 transition-colors space-y-3">
+        <div className="space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="font-mono font-bold text-xs text-slate-900">
+                {r.listingCode}
+              </span>
+              <Tag
+                color={r.city === "doha" ? "gold" : r.city === "madeira" ? "green" : "blue"}
+                className="uppercase m-0 text-[10px] font-bold"
+              >
+                {r.city}
               </Tag>
-              {r.coordinatorWhatsapp && (
-                <div className="font-mono text-[10px] text-purple-700">
-                  Coord WA: {r.coordinatorWhatsapp}
-                </div>
-              )}
             </div>
-          )}
-          <div className="font-semibold text-slate-800">
-            {r.ownerName || "Protected Reference"}
-          </div>
-          {r.ownerWhatsapp ? (
-            <div className="font-mono text-[11px] text-slate-500">
-              {r.ownerWhatsapp}
-            </div>
-          ) : r.submittedByRole === "coordinator" ? (
-            <Tag className="m-0 text-[10px]" color="green">
-              Owner Contact Protected (Coordinator Held)
+            <Tag
+              color={
+                r.status === "available"
+                  ? "blue"
+                  : r.status === "matched"
+                  ? "success"
+                  : r.status === "pending_review"
+                  ? "warning"
+                  : "default"
+              }
+              className="uppercase font-semibold m-0 text-[10px]"
+            >
+              {r.status.replace("_", " ")}
             </Tag>
-          ) : null}
-          {r.ownerEmail && (
-            <div className="text-[11px] text-slate-400 truncate max-w-[185px]">
-              {r.ownerEmail}
+          </div>
+
+          <div className="flex items-start gap-2.5 text-xs">
+            {r.images && r.images[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={r.images[0]}
+                alt={r.title}
+                className="w-14 h-14 rounded-lg object-cover border border-slate-200 shrink-0"
+              />
+            ) : null}
+            <div className="space-y-0.5 min-w-0">
+              <div className="font-bold text-slate-900 line-clamp-2">{r.title}</div>
+              <div className="text-slate-500">
+                {r.neighborhood} • {r.roomType}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                {r.images && r.images.length > 0 && (
+                  <Tag className="m-0 text-[10px]">{r.images.length} photo(s)</Tag>
+                )}
+                {r.videoUrl && (
+                  <a
+                    href={r.videoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-amber-700 font-semibold hover:underline"
+                  >
+                    <VideoCameraOutlined /> Video Tour
+                  </a>
+                )}
+              </div>
             </div>
-          )}
-        </div>
-      ),
-    },
-    {
-      title: "Rent & 70/30 Split",
-      key: "rent",
-      width: 195,
-      render: (_, r) => {
-        const comm = Number(r.commissionAmount || 0);
-        const share70 = r.coordinatorShare70Amount || Math.round(comm * 0.7);
-        const share30 = r.platformShare30Amount || Math.max(0, comm - share70);
-        return (
-          <div className="text-xs space-y-0.5">
-            <div className="font-mono font-bold text-slate-900">
-              {r.monthlyRent.toLocaleString()} {r.currency}/mo
+          </div>
+
+          <div className="rounded-lg bg-slate-50 border border-slate-100 p-2.5 text-xs space-y-1">
+            {r.submittedByRole === "coordinator" && (
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <Tag color="purple" className="m-0 text-[10px] font-bold">
+                  COORD: {r.coordinatorName || "Partner"}
+                </Tag>
+                {r.coordinatorWhatsapp && (
+                  <span className="font-mono text-[10px] text-purple-700">
+                    WA: {r.coordinatorWhatsapp}
+                  </span>
+                )}
+              </div>
+            )}
+            <div className="font-semibold text-slate-800">
+              {r.ownerName || "Protected Reference"}
             </div>
-            <div className="text-[11px] text-slate-500">{r.commissionAgreed}</div>
+            {r.ownerWhatsapp ? (
+              <div className="font-mono text-[11px] text-slate-500">
+                {r.ownerWhatsapp}
+              </div>
+            ) : r.submittedByRole === "coordinator" ? (
+              <Tag className="m-0 text-[10px]" color="green">
+                Owner Contact Protected (Coordinator Held)
+              </Tag>
+            ) : null}
+            {r.ownerEmail && (
+              <div className="text-[11px] text-slate-400 truncate">{r.ownerEmail}</div>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-slate-100 bg-white px-2.5 py-2 text-xs space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono font-bold text-slate-900">
+                {r.monthlyRent.toLocaleString()} {r.currency}/mo
+              </span>
+              <span className="text-[11px] text-slate-500">{r.commissionAgreed}</span>
+            </div>
             {comm > 0 && (
-              <div className="space-y-0.5 pt-0.5">
+              <div className="flex items-center justify-between gap-2 flex-wrap pt-0.5">
                 <Tag
                   color={
                     r.commissionStatus === "paid"
@@ -406,90 +401,69 @@ export default function RoomsAdminClient() {
                 >
                   Total: {comm.toLocaleString()} {r.currency} ({r.commissionStatus})
                 </Tag>
-                <div className="text-[10px] font-mono text-slate-600">
+                <span className="text-[10px] font-mono text-slate-600">
                   70%: {share70.toLocaleString()} | 30%: {share30.toLocaleString()}
-                </div>
+                </span>
               </div>
             )}
           </div>
-        );
-      },
-    },
-    {
-      title: "Marketing Stage & Match",
-      key: "status",
-      width: 205,
-      render: (_, r) => (
-        <div className="space-y-1.5">
-          <Select
-            size="small"
-            value={r.marketingStage || "pending_review"}
-            options={MARKETING_STAGE_OPTIONS}
-            getPopupContainer={() => document.body}
-            onChange={(val) =>
-              handleQuickPatch(
-                r,
-                { marketingStage: val },
-                `${r.listingCode} stage -> ${val}`
-              )
-            }
-            className="w-full text-[11px]"
-          />
-          <Tag
-            color={
-              r.status === "available"
-                ? "blue"
-                : r.status === "matched"
-                ? "success"
-                : r.status === "pending_review"
-                ? "warning"
-                : "default"
-            }
-            className="uppercase font-semibold m-0 text-[10px]"
-          >
-            {r.status.replace("_", " ")}
-          </Tag>
-          {r.matchedSeekerName && (
-            <div className="text-[11px] text-emerald-700 font-medium">
-              Tenant: {r.matchedSeekerName}
+
+          <div className="space-y-1">
+            <div className="text-[10px] uppercase tracking-wide text-slate-400 font-semibold">
+              Marketing Stage
             </div>
-          )}
-        </div>
-      ),
-    },
-    {
-      title: "Actions",
-      key: "actions",
-      width: 265,
-      render: (_, r) => (
-        <Space size="small" wrap>
-          <Button
-            size="small"
-            icon={<EyeOutlined />}
-            onClick={() => setDetailTarget(r)}
-          >
-            Media / Ad
-          </Button>
-          {r.status === "pending_review" && (
-            <Button
+            <Select
               size="small"
-              type="primary"
-              icon={<CheckCircleOutlined />}
-              onClick={() =>
+              value={r.marketingStage || "pending_review"}
+              options={MARKETING_STAGE_OPTIONS}
+              getPopupContainer={() => document.body}
+              onChange={(val) =>
                 handleQuickPatch(
                   r,
-                  { status: "available" },
-                  `${r.listingCode} approved & published`
+                  { marketingStage: val },
+                  `${r.listingCode} stage -> ${val}`
                 )
               }
-              className="bg-emerald-600 hover:bg-emerald-500"
+              className="w-full text-[11px]"
+            />
+            {r.matchedSeekerName && (
+              <div className="text-[11px] text-emerald-700 font-medium">
+                Tenant: {r.matchedSeekerName}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+          <Space size="small" wrap>
+            <Button
+              size="small"
+              icon={<EyeOutlined />}
+              onClick={() => setDetailTarget(r)}
             >
-              Approve
+              Media
             </Button>
-          )}
-          <Button size="small" onClick={() => openMatchModal(r)}>
-            Dispatch / Split
-          </Button>
+            {r.status === "pending_review" && (
+              <Button
+                size="small"
+                type="primary"
+                icon={<CheckCircleOutlined />}
+                onClick={() =>
+                  handleQuickPatch(
+                    r,
+                    { status: "available" },
+                    `${r.listingCode} approved & published`
+                  )
+                }
+                className="bg-emerald-600 hover:bg-emerald-500"
+              >
+                Approve
+              </Button>
+            )}
+            <Button size="small" onClick={() => openMatchModal(r)}>
+              Dispatch / Split
+            </Button>
+          </Space>
           <Popconfirm
             title="Remove listing?"
             onConfirm={() => handleDelete(r._id)}
@@ -498,71 +472,49 @@ export default function RoomsAdminClient() {
           >
             <Button size="small" danger icon={<DeleteOutlined />} />
           </Popconfirm>
-        </Space>
-      ),
-    },
-  ];
-
-  const seekerColumns: TableColumnsType<RoomSeekerLead> = [
-    {
-      title: "Ticket & Date",
-      key: "ticket",
-      width: 170,
-      render: (_, r) => (
-        <div className="text-xs">
-          <div className="font-mono font-bold text-slate-900">
-            {r.ticketId || r._id.slice(-6)}
-          </div>
-          <div className="text-slate-500">
-            {new Date(r.createdAt).toLocaleDateString()}
-          </div>
         </div>
-      ),
-    },
-    {
-      title: "Seeker",
-      key: "seeker",
-      width: 200,
-      render: (_, r) => (
-        <div className="text-xs">
+      </article>
+    );
+  };
+
+  const renderSeekerCard = (r: RoomSeekerLead) => (
+    <article className="h-full flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-amber-300 transition-colors space-y-3">
+      <div className="space-y-2.5">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <div className="font-mono font-bold text-xs text-slate-900">
+              {r.ticketId || r._id.slice(-6)}
+            </div>
+            <div className="text-[11px] text-slate-500">
+              {new Date(r.createdAt).toLocaleDateString()}
+            </div>
+          </div>
+          <Tag
+            color={r.status === "closed" ? "success" : "processing"}
+            className="m-0 font-semibold"
+          >
+            {r.status.toUpperCase()}
+          </Tag>
+        </div>
+
+        <div className="text-xs space-y-0.5">
           <div className="font-bold text-slate-900">{r.fullName}</div>
           <div className="font-mono text-slate-600">{r.whatsapp}</div>
-          {r.email && <div className="text-slate-400">{r.email}</div>}
+          {r.email && <div className="text-slate-400 truncate">{r.email}</div>}
         </div>
-      ),
-    },
-    {
-      title: "Target Area & Budget",
-      key: "area",
-      width: 230,
-      render: (_, r) => (
-        <div className="text-xs">
+
+        <div className="rounded-lg bg-slate-50 border border-slate-100 p-2.5 text-xs space-y-1">
           <div className="font-semibold text-slate-800">{r.territory}</div>
-          <div className="text-slate-500">
+          <div className="text-slate-600">
             {r.propertyType} • {r.budget}
           </div>
+          <div className="text-[11px] text-slate-500">
+            Move-In: <span className="font-medium text-slate-700">{r.moveInTimeframe}</span>
+          </div>
         </div>
-      ),
-    },
-    {
-      title: "Move-In",
-      dataIndex: "moveInTimeframe",
-      key: "moveIn",
-      width: 140,
-      render: (m: string) => <span className="text-xs">{m}</span>,
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      width: 120,
-      render: (s: string) => (
-        <Tag color={s === "closed" ? "success" : "processing"}>
-          {s.toUpperCase()}
-        </Tag>
-      ),
-    },
-  ];
+      </div>
+    </article>
+  );
 
   return (
     <AdminSubShell
@@ -696,13 +648,13 @@ export default function RoomsAdminClient() {
                       />
                     </div>
 
-                    <Table
-                      rowKey="_id"
-                      columns={listingColumns}
-                      dataSource={listings}
+                    <AdminCardGrid
+                      items={listings}
+                      rowKey={(r) => r._id}
+                      renderCard={renderListingCard}
                       loading={loading}
-                      scroll={{ x: 960 }}
-                      pagination={{ pageSize: 12 }}
+                      emptyDescription="No owner room listings found"
+                      defaultPageSize={12}
                     />
                   </div>
                 ),
@@ -716,13 +668,13 @@ export default function RoomsAdminClient() {
                   </span>
                 ),
                 children: (
-                  <Table
-                    rowKey="_id"
-                    columns={seekerColumns}
-                    dataSource={seekers}
+                  <AdminCardGrid
+                    items={seekers}
+                    rowKey={(r) => r._id}
+                    renderCard={renderSeekerCard}
                     loading={loading}
-                    scroll={{ x: 820 }}
-                    pagination={{ pageSize: 15 }}
+                    emptyDescription="No seeker demand tickets yet"
+                    defaultPageSize={12}
                   />
                 ),
               },

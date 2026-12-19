@@ -20,13 +20,13 @@ export async function generateMetadata({
 
   if (!product) {
     return {
-      title: "Checkout | PropGrower",
+      title: "Checkout",
       robots: { index: false, follow: false },
     };
   }
 
   return {
-    title: `Checkout: ${product.title} | PropGrower`,
+    title: `Checkout: ${product.title}`,
     description: `Complete your purchase of ${product.title} via bKash, Nagad, Rocket, or WhatsApp.`,
     robots: { index: false, follow: false },
   };

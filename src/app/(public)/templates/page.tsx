@@ -4,7 +4,7 @@ import TemplatesClient from "./TemplatesClient";
 import { getPublishedTemplates } from "@/lib/templatesData";
 
 export const metadata: Metadata = {
-  title: "Website Templates & Full-Stack Next.js Systems | PropGrower",
+  title: "Website Templates & Full-Stack Next.js Systems",
   description:
     "Explore 105+ production-ready Next.js website templates with Scrolling Screenshot Preview, instant live demos, source code access, and 48-hour turnkey launch.",
   keywords: [

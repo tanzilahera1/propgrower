@@ -22,7 +22,7 @@ export async function generateMetadata({
   const product = await getTemplateBySlug(slug);
 
   if (!product) {
-    return { title: "Template Not Found | PropGrower" };
+    return { title: "Template Not Found" };
   }
 
   const baseUrl =
@@ -30,7 +30,7 @@ export async function generateMetadata({
   const canonicalUrl = `${baseUrl}/templates/${slug}`;
 
   return {
-    title: product.metaTitle || `${product.title} | PropGrower`,
+    title: product.metaTitle ? { absolute: product.metaTitle } : product.title,
     description: product.metaDescription || product.description,
     alternates: { canonical: canonicalUrl },
     openGraph: {

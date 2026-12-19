@@ -3,9 +3,12 @@ import { Metadata } from "next";
 import { RentHubClient } from "../rent/RentHubClient";
 
 export const metadata: Metadata = {
-  title: "Find Verified Rooms & Co-Living | Doha, Madeira, Dubai | PropGrower",
+  title: "Find Verified Rooms & Co-Living | Doha, Madeira, Dubai",
   description:
     "Search verified rooms, bedspaces, partitions, and digital nomad co-living stays across Doha (Qatar), Madeira (Portugal), and Dubai (UAE) with anti-cheat tickets and luggage moving assistance.",
+  alternates: {
+    canonical: "https://propgrower.com/find-room",
+  },
   openGraph: {
     title: "Find Verified Rooms & Co-Living | PropGrower",
     description:

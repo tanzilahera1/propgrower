@@ -6,7 +6,7 @@ import AdminClient from "./AdminClient";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Operations Console | PropGrower",
+  title: "Operations Console",
   description:
     "Enterprise command center for PropGrower operations: Daily lead dispatch, broker quota subscriptions, 48-hour turnkey SLA tracking, and coordinator commission splits.",
   robots: {

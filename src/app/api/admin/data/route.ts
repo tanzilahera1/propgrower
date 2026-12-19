@@ -151,7 +151,7 @@ export async function GET() {
         | "Source Code ($19)"
         | "Turnkey 48h ($199)",
       amount: `$${o.amount}`,
-      licenseKey: `PGL-${(o.templateId || "LIC").toUpperCase()}-${o._id
+      licenseKey: `PG-${(o.templateId || "LIC").toUpperCase()}-${o._id
         .toString()
         .slice(-4)
         .toUpperCase()}-PRO`,

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CookiesClient from "./CookiesClient";
 
 export const metadata: Metadata = {
-  title: "Cookie Policy & Web Storage Usage | PropGrower",
+  title: "Cookie Policy & Web Storage Usage",
   description:
     "Review PropGrower's cookie policy. Learn how we use privacy-first essential technical cookies and anonymized Core Web Vitals telemetry without invasive ad trackers.",
   keywords: [

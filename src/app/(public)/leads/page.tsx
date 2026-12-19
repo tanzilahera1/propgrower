@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LeadsClient from "./LeadsClient";
 
 export const metadata: Metadata = {
-  title: "Broker Daily Lead Quota Subscriptions | PropGrower",
+  title: "Broker Daily Lead Quota Subscriptions",
   description:
     "Pre-screened, high-budget tenant and buyer inquiries dispatched daily to your WhatsApp. Silver (2 leads/day) and Gold (5 leads/day) quotas for real estate brokers across the USA, UK, Canada, Australia, EU, and UAE.",
   keywords: [

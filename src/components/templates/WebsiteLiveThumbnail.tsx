@@ -91,7 +91,7 @@ export default function WebsiteLiveThumbnail({
           className="relative w-full h-full overflow-hidden"
           style={{ borderRadius: computedBorderRadius }}
         >
-          <div className="scrolling-image product-scrolling-image absolute top-0 left-0 w-full will-change-transform">
+          <div className="scrolling-image product-scrolling-image absolute top-0 left-0 w-full min-h-[100cqh] will-change-transform">
             <Image
               src={thumbnailUrl}
               alt={title}
@@ -100,7 +100,7 @@ export default function WebsiteLiveThumbnail({
               priority={false}
               quality={95}
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 550px"
-              className="w-full h-auto block"
+              className="w-full min-h-[100cqh] h-auto object-cover object-top block"
             />
           </div>
         </div>
